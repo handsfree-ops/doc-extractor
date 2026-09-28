@@ -1,0 +1,76 @@
+# Document type: supplier invoice
+# ---------------------------------------------------------------
+# This file describes WHAT to extract. The code never hard-codes
+# invoice fields, so a new document type (receipt, CV, form) is
+# just a new YAML file like this one.
+#
+# Field types: string | number | integer | date
+#   - date   -> returned as YYYY-MM-DD
+#   - number -> plain decimal, e.g. 1234.56 (no "R", no spaces)
+
+name: supplier_invoice
+description: >
+  A tax invoice or invoice sent by a supplier to a business, usually
+  from South Africa. May be a PDF or a phone photo of a paper invoice.
+
+# Extra guidance for the model, specific to this document type.
+instructions: |
+  - "Supplier" is the business that ISSUED the invoice, not the business it is addressed to.
+  - South African invoices often write amounts like "R 1 234,56" (space thousands, comma decimal). Convert to 1234.56.
+  - If VAT is shown as a separate line, put it in vat_amount. If the invoice says prices include VAT and shows no VAT line, set vat_amount to null with confidence "low".
+  - total_amount is the final amount payable, including VAT.
+
+fields:
+  - name: supplier_name
+    type: string
+    description: Legal or trading name of the business that issued the invoice.
+    required: true
+  - name: supplier_vat_number
+    type: string
+    description: Supplier's VAT registration number (in South Africa, 10 digits starting with 4).
+    required: false
+  - name: invoice_number
+    type: string
+    description: The invoice or tax invoice number.
+    required: true
+  - name: invoice_date
+    type: date
+    description: Date the invoice was issued.
+    required: true
+  - name: due_date
+    type: date
+    description: Payment due date, if shown.
+    required: false
+  - name: currency
+    type: string
+    description: ISO currency code, e.g. ZAR, USD. Use ZAR if amounts use "R".
+    required: true
+  - name: subtotal_excl_vat
+    type: number
+    description: Total before VAT.
+    required: false
+  - name: vat_amount
+    type: number
+    description: VAT amount charged.
+    required: true
+  - name: total_amount
+    type: number
+    description: Final amount payable including VAT.
+    required: true
+
+# Repeating rows (the table of items on the invoice).
+line_items:
+  enabled: true
+  fields:
+    - name: description
+      type: string
+      description: What was supplied.
+    - name: quantity
+      type: number
+      description: Quantity supplied.
+    - name: unit_price
+      type: number
+      description: Price per unit, excluding VAT if the invoice shows it that way.
+    - name: line_total
+      type: number
+      description: Total for this line.

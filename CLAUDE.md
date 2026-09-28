@@ -1,0 +1,41 @@
+# CLAUDE.md: standing instructions for Claude Code in this repo
+
+## What this project is
+A configurable document data extraction product for an AI automation agency.
+Documents (PDF or photo) go in, structured fields come out, uncertain fields
+are flagged for human review. One codebase serves many clients and document
+types; they differ only in YAML config.
+
+## The owner
+The owner is a beginner programmer. When making changes:
+- Explain what you're about to change and why, in plain language, before editing.
+- Keep changes small and focused on the current milestone (see docs/MILESTONES.md).
+- After changing code, run `pytest` and show the result.
+- Prefer simple, readable code with short comments over clever code.
+
+## Architecture rules (do not break these)
+- **No client- or document-specific logic in Python code.** Fields, prompts and
+  rules live in `configs/document_types/*.yaml` and `configs/clients/*.yaml`.
+  If a new client needs something different, add a config option, not an `if client_id == ...`.
+- **All Claude API calls go through `src/extractor/llm.py`.**
+- **All Langfuse tracing goes through `src/extractor/tracing.py`.** Every run is
+  tagged with `client:<client_id>` and `doctype:<document_type>`.
+- **POPIA:** unless `trace_content: true` in the client config, never send document
+  content, file names or extracted values to Langfuse or any log. Never commit
+  anything in `output/`, `inbox/` or real client documents. Never print API keys.
+- Secrets only come from `.env` (never hard-coded, never in YAML).
+
+## Layout
+- `src/extractor/config.py`: loads and validates YAML config
+- `src/extractor/schema.py`: builds the JSON schema + prompt from a document type
+- `src/extractor/files.py`: loads a PDF/image, checks type and size
+- `src/extractor/llm.py`: the Claude call (forced tool use → structured JSON)
+- `src/extractor/tracing.py`: Langfuse wrapper (switches off if no keys)
+- `src/extractor/pipeline.py`: one document end to end + review flags
+- `src/extractor/cli.py`: `python -m extractor.cli <files> --client <id>`
+- `tests/`: run offline with a fake Claude client (no API cost)
+
+## Commands
+- Run: `python -m extractor.cli samples/sample_invoice.pdf --client demo_client`
+- Test: `pytest`
+- Make a sample invoice: `python scripts/make_sample_invoice.py`

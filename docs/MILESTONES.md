@@ -1,0 +1,59 @@
+# Milestones
+
+Each milestone is small, ends with something you can **see working**, and has a test. Don't start the next one until the current one passes. Commit to GitHub at the end of each.
+
+Rough pace if you do a few evenings a week: M1–M3 in week 1–2, M4–M6 in weeks 3–4, M7–M8 in weeks 5–6. That leaves time before your ~2-month first-client target.
+
+---
+
+## M0: Setup ✅ when `pytest` shows 7 passed
+Follow `SETUP.md`.
+
+## M1: One invoice → structured JSON, with confidence and tracing  ← **built**
+**What it does:** reads one PDF or photo, extracts every configured field with a confidence level, flags uncertain or missing fields, saves JSON, sends a trace to Langfuse tagged with the client ID.
+
+**Test it:**
+1. `python scripts/make_sample_invoice.py` (creates two fictional invoices in `samples/`)
+2. `python -m extractor.cli samples/sample_invoice.pdf --client demo_client`
+   → all fields ✓, "No review needed". Total should be 7998.25.
+3. `python -m extractor.cli samples/sample_invoice_tricky.pdf --client demo_client`
+   → uses SA formatting ("R 1 234,56") and a faded VAT number. Check that amounts come out as plain numbers (total 3270.60). The faded VAT number *may* be flagged; if Claude still reads it confidently, that's exactly why M2 exists.
+4. Print the sample invoice, **photograph it with your phone**, save as JPG, run it. Photos are what clients really send.
+5. Open Langfuse → Tracing: you should see `extract:supplier_invoice` traces with tags `client:demo_client`, token usage and the review outcome, and **no invoice content** in them.
+
+**Done when:** all five work. If step 5 fails, ask Claude Code: "Langfuse traces aren't appearing; debug src/extractor/tracing.py". The Langfuse library changes often, and that file is the only place that touches it.
+
+## M2: Validation rules (the trustworthy part)
+**Add:** a `validation:` section in the document-type YAML, and code that applies it:
+- line items sum to subtotal (within 2 cents)
+- subtotal + VAT = total
+- VAT = `vat_rate` × subtotal (rate set in config: 15% for SA)
+- VAT number matches a pattern (`^4\d{9}$`)
+- invoice date isn't in the future or implausibly old
+- duplicate check: same supplier + invoice number already processed
+Each failure becomes a review flag with a plain-English reason.
+**Test:** make a sample invoice whose lines don't add up; it must be flagged even if Claude is "confident".
+
+## M3: Spreadsheet output
+**Add:** an Excel workbook per client in `output/<client_id>/`: sheet **Invoices** (one row per document), **Line items**, and **Review queue** (only flagged documents, with reasons). Flagged cells highlighted yellow. New runs append rows.
+**Test:** run 3 invoices; open the workbook; the tricky one is in the Review queue.
+
+## M4: Batch processing and an inbox folder
+**Add:** `--folder inbox/demo_client` processes every file; moves each to `processed/` or `failed/`; shrinks huge phone photos before sending; prints a run summary (count, flagged, cost estimate). Add a retention setting that deletes originals after N days.
+**Test:** drop 10 files (mix of PDFs, photos, one non-invoice, one corrupt file) → nothing crashes; the non-invoice is flagged, the corrupt one lands in `failed/`.
+
+## M5: Evaluation: prove the accuracy
+**Add:** `evals/supplier_invoice/` with 15–20 invoices and the correct answers (JSON). An `eval` command that reports accuracy per field, and **flag quality**: were the wrong fields flagged? were correct ones needlessly flagged? Push scores to Langfuse. Compare `claude-sonnet-5-5` vs `claude-haiku-4-5-20251001` on accuracy and cost.
+**Why it matters:** "97% of fields correct, every error caught by the review queue" is what wins clients. It's also your safety net when you change prompts.
+**Test:** the eval runs and prints a table.
+
+## M6: Second document type with zero code changes
+**Add:** `configs/document_types/receipt.yaml` and a new client config that uses it. **No Python changes allowed.** If you find you need one, turn it into a config option.
+**Test:** receipts extract correctly and the invoice tests still pass. This is the proof your product is reusable.
+
+## M7: Real-world intake and delivery (n8n + a small API)
+**Add:** a tiny web API (FastAPI) around the pipeline, packaged with Docker. An n8n workflow: new email with attachment in a shared mailbox → send to the API → append the result to a Google Sheet → email the reviewer if flagged. Your corrections in the sheet become new eval cases.
+**Test:** email yourself an invoice; it appears in the Google Sheet within a minute.
+
+## M8: Deploy and record the demo
+**Add:** deploy the container (Railway/Render to start, or AWS `af-south-1` Cape Town for clients who want data in SA), with that client's own API keys and Langfuse project. Write the go-live checklist. Record the demo (see `DEMO.md`).

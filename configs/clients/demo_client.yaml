@@ -1,0 +1,26 @@
+# Client configuration: one file per client.
+# ---------------------------------------------------------------
+# This file describes WHO the extraction is for and HOW it runs.
+# To onboard a new client: copy this file, change the values.
+# Secrets (API keys) never go in here. They live in .env.
+
+client_id: demo_client              # lowercase, no spaces. Tags every Langfuse trace.
+display_name: Demo Client (Pty) Ltd
+document_type: supplier_invoice     # must match a file in configs/document_types/
+
+# Model settings
+model: claude-sonnet-5-5            # try claude-haiku-4-5-20251001 for cheaper, simpler documents
+max_tokens: 4096
+
+# Input rules
+allowed_extensions: [".pdf", ".jpg", ".jpeg", ".png", ".webp"]
+max_file_mb: 20
+
+# Output
+output_dir: output                  # results go to output/<client_id>/
+
+# Privacy (POPIA)
+# false = Langfuse only receives metadata (token counts, timings, confidence
+# levels, review flags). The document and the extracted values are NOT sent.
+# Only set true for your own test documents, or with the client's written consent.
+trace_content: false
