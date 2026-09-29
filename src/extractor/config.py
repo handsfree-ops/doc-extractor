@@ -130,6 +130,27 @@ ValidationCheck = Annotated[
 ]
 
 
+# --- Spreadsheet output (Milestone 3) --------------------------------------
+
+# Sheet names the workbook always uses; the documents sheet can't clash with them.
+FIXED_SHEETS = ("Line items", "Review queue", "About")
+
+
+class SpreadsheetSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    documents_sheet: str = "Documents"  # e.g. "Invoices"
+    key_columns: list[str] = Field(default_factory=list)  # fields that identify a document to a person
+
+    @field_validator("documents_sheet")
+    @classmethod
+    def valid_sheet_name(cls, v: str) -> str:
+        if not v or len(v) > 31 or any(ch in v for ch in "[]:*?/\\"):
+            raise ValueError(f"sheet name '{v}' must be 1-31 characters without any of []:*?/\\")
+        if v.lower() in (s.lower() for s in FIXED_SHEETS):
+            raise ValueError(f"sheet name '{v}' clashes with a built-in sheet ({', '.join(FIXED_SHEETS)})")
+        return v
+
+
 class DocumentType(BaseModel):
     name: str
     description: str
@@ -137,6 +158,15 @@ class DocumentType(BaseModel):
     fields: list[FieldSpec]
     line_items: LineItemSpec = Field(default_factory=LineItemSpec)
     validation: list[ValidationCheck] = Field(default_factory=list)
+    spreadsheet: SpreadsheetSpec = Field(default_factory=SpreadsheetSpec)
+
+    @model_validator(mode="after")
+    def key_columns_are_known_fields(self) -> "DocumentType":
+        top = {f.name for f in self.fields}
+        for name in self.spreadsheet.key_columns:
+            if name not in top:
+                raise ValueError(f"spreadsheet key_columns refers to unknown field '{name}'")
+        return self
 
     @model_validator(mode="after")
     def checks_use_known_fields(self) -> "DocumentType":

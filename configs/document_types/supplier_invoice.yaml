@@ -120,3 +120,8 @@ validation:
     key_sets:                                       # any matching set flags the invoice
       - [supplier_name, invoice_number]
       - [invoice_number, total_amount]              # catches supplier-name spelling differences
+
+# Excel workbook (Milestone 3): output/<client_id>/<client_id>_results.xlsx
+spreadsheet:
+  documents_sheet: Invoices
+  key_columns: [supplier_name, invoice_number, invoice_date, total_amount]   # shown on every sheet

@@ -50,6 +50,7 @@ CHECK_ORIGINAL = "This may be a misread or an error on the document itself. Chec
 class ReviewFlag:
     field: str
     reason: str
+    duplicate_of: str | None = None  # duplicate check only: document_id of the first copy
 
 
 class _Skip(Exception):
@@ -311,7 +312,9 @@ class SeenInvoices:
         os.replace(tmp, self.path)
 
 
-def _check_duplicate(check: DuplicateCheck, data: dict, document_id: str, seen: SeenInvoices | None) -> str | None:
+def _check_duplicate(
+    check: DuplicateCheck, data: dict, document_id: str, seen: SeenInvoices | None
+) -> ReviewFlag | None:
     if seen is None:
         raise _Skip("no record of past documents available")
     if not duplicate_fingerprints(check, data):
@@ -321,12 +324,14 @@ def _check_duplicate(check: DuplicateCheck, data: dict, document_id: str, seen: 
         entry = seen.find(fp) if fp else None
         # The same file processed again is a re-run, not a duplicate.
         if entry and entry["first_document_id"] != document_id:
-            return _with_hint(
+            reason = _with_hint(
                 f"{' + '.join(key_set)} match a document already processed on {entry['first_seen']} "
                 f"(document {entry['first_document_id']}).",
                 check,
                 ending="Check it isn't the same document sent twice before approving it.",
             )
+            # duplicate_of is kept as data too, so the spreadsheet can show it in its own column
+            return ReviewFlag(check.name, reason, duplicate_of=entry["first_document_id"])
     return None
 
 
@@ -356,6 +361,13 @@ def run_checks(
                     statuses[check.name] = outcome
                 continue
 
+            if isinstance(check, DuplicateCheck):
+                flag = _check_duplicate(check, data, document_id, seen)
+                if flag:
+                    flags.append(flag)
+                statuses[check.name] = "failed" if flag else "passed"
+                continue
+
             if isinstance(check, SumCheck):
                 reason = _check_sum(check, data)
             elif isinstance(check, RateCheck):
@@ -364,8 +376,6 @@ def run_checks(
                 reason = _check_pattern(check, data)
             elif isinstance(check, DateRangeCheck):
                 reason = _check_date_range(check, data, today)
-            elif isinstance(check, DuplicateCheck):
-                reason = _check_duplicate(check, data, document_id, seen)
             else:  # a new check type was added to config.py but not here
                 raise _Skip(f"unknown check type {type(check).__name__}")
 

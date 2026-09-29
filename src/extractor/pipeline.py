@@ -104,7 +104,7 @@ def process_document(
             "extracted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "model": client.model,
             "needs_review": bool(flags),
-            "review_flags": [{"field": f.field, "reason": f.reason} for f in flags],
+            "review_flags": [_flag_entry(f) for f in flags],
             "checks": check_statuses,  # audit trail: what was verified (local only, never traced)
             "fields": {f.name: llm.data.get(f.name) for f in doc_type.fields},
             "line_items": llm.data.get("line_items", []),
@@ -129,13 +129,25 @@ def process_document(
     return result
 
 
+def _flag_entry(flag: ReviewFlag) -> dict:
+    entry = {"field": flag.field, "reason": flag.reason}
+    if flag.duplicate_of:
+        entry["duplicate_of"] = flag.duplicate_of
+    return entry
+
+
+def client_output_dir(client: ClientConfig) -> Path:
+    """output/<client_id>/: everything produced for one client (never committed)."""
+    return PROJECT_ROOT / client.output_dir / client.client_id
+
+
 def seen_invoices_path(client: ClientConfig) -> Path:
-    """Where the duplicate memory for this client lives (inside output/, so never committed)."""
-    return PROJECT_ROOT / client.output_dir / client.client_id / "seen_invoices.json"
+    """Where the duplicate memory for this client lives."""
+    return client_output_dir(client) / "seen_invoices.json"
 
 
 def save_result(result: dict, client: ClientConfig) -> Path:
-    out_dir = PROJECT_ROOT / client.output_dir / client.client_id / "json"
+    out_dir = client_output_dir(client) / "json"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{result['document_id']}.json"
     out_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

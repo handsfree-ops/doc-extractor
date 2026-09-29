@@ -33,6 +33,7 @@ The owner is a beginner programmer. When making changes:
 - `src/extractor/tracing.py`: Langfuse wrapper (switches off if no keys)
 - `src/extractor/validation.py`: the YAML-driven checks (sums, VAT rate, duplicates...) + audit trail
 - `src/extractor/pipeline.py`: one document end to end + review flags
+- `src/extractor/spreadsheet.py`: rebuilds the client's Excel workbook from the saved JSON results
 - `src/extractor/cli.py`: `python -m extractor.cli <files> --client <id>`
 - `tests/`: run offline with a fake Claude client (no API cost)
 
@@ -40,4 +41,5 @@ The owner is a beginner programmer. When making changes:
 - Run: `python -m extractor.cli samples/sample_invoice.pdf --client demo_client`
 - Test: `pytest`
 - Make a sample invoice: `python scripts/make_sample_invoice.py`
+- Rebuild the Excel workbook (free, no Claude calls): `python -m extractor.spreadsheet --client demo_client`
 - Rebuild the duplicate memory from saved results: `python scripts/backfill_seen_invoices.py --client demo_client`

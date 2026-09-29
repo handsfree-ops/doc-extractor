@@ -35,7 +35,7 @@ Each failure becomes a review flag with a plain-English reason.
 **Test:** make a sample invoice whose lines don't add up; it must be flagged even if Claude is "confident".
 
 ## M3: Spreadsheet output
-**Add:** an Excel workbook per client in `output/<client_id>/`: sheet **Invoices** (one row per document), **Line items**, and **Review queue** (only flagged documents, with reasons). Flagged cells highlighted yellow. New runs append rows.
+**Add:** an Excel workbook per client in `output/<client_id>/`: sheet **Invoices** (one row per document), **Line items**, and **Review queue** (only flagged documents, with reasons). Flagged cells highlighted yellow, with the reason on hover. The workbook is rebuilt from the saved results after every run (so new documents appear and reprocessed ones are updated); it's a report, and edits made in it are overwritten.
 **Test:** run 3 invoices; open the workbook; the tricky one is in the Review queue.
 
 ## M4: Batch processing and an inbox folder
@@ -54,6 +54,7 @@ Each failure becomes a review flag with a plain-English reason.
 ## M7: Real-world intake and delivery (n8n + a small API)
 **Add:** a tiny web API (FastAPI) around the pipeline, packaged with Docker. An n8n workflow: new email with attachment in a shared mailbox → send to the API → append the result to a Google Sheet → email the reviewer if flagged. Your corrections in the sheet become new eval cases.
 **Test:** email yourself an invoice; it appears in the Google Sheet within a minute.
+**Note:** write values to the Google Sheet as raw text (e.g. `valueInputOption=RAW`), so text from a document that starts with `=` can never run as a formula (same protection as the Excel workbook in M3).
 
 ## M8: Deploy and record the demo
 **Add:** deploy the container (Railway/Render to start, or AWS `af-south-1` Cape Town for clients who want data in SA), with that client's own API keys and Langfuse project. Write the go-live checklist. Record the demo (see `DEMO.md`).

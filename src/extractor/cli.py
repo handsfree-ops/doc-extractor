@@ -4,8 +4,9 @@ Usage (from the project folder, with the virtual environment active):
 
     python -m extractor.cli samples/sample_invoice.pdf --client demo_client
 
-It prints a readable summary, and saves the full result as JSON under
-output/<client_id>/json/.
+It prints a readable summary, saves the full result as JSON under
+output/<client_id>/json/, and rebuilds the Excel workbook
+output/<client_id>/<client_id>_results.xlsx.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from .config import load_client
 from .files import InputFileError
 from .llm import ExtractionError, make_client
 from .pipeline import process_document
+from .spreadsheet import WorkbookLockedError, build_workbook
 from .tracing import Tracer
 
 ICON = {"high": "✓", "medium": "?", "low": "✗"}
@@ -71,6 +73,14 @@ def main(argv: list[str] | None = None) -> int:
             failures += 1
             print(f"\n✗ {path}: {exc}", file=sys.stderr)
     tracer.flush()
+
+    # Rebuild the Excel workbook once, from all saved results (Milestone 3).
+    try:
+        s = build_workbook(client, doc_type)
+        print(f"Workbook: {s.path}  ({s.documents} document(s), {s.need_review} need review)")
+    except WorkbookLockedError as exc:
+        # Not a failure: the JSON results are saved; the workbook catches up next run.
+        print(f"⚠ {exc}", file=sys.stderr)
     return 1 if failures else 0
 
 
