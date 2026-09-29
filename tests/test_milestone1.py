@@ -4,6 +4,7 @@ Run with:  pytest
 """
 
 import json
+from datetime import date
 from types import SimpleNamespace
 
 import pytest
@@ -15,6 +16,7 @@ from extractor.schema import TOOL_NAME, build_system_prompt, build_tool_schema
 from extractor.tracing import Tracer
 
 SAMPLE = PROJECT_ROOT / "samples" / "sample_invoice.pdf"
+TODAY = date(2026, 9, 30)  # fixed, so date checks don't depend on when tests run
 
 
 def good_answer():
@@ -31,6 +33,8 @@ def good_answer():
         "total_amount": f(7998.25),
         "line_items": [
             {"description": "A4 copy paper", "quantity": 4, "unit_price": 289.0, "line_total": 1156.0, "confidence": "high"},
+            {"description": "Toner cartridge", "quantity": 2, "unit_price": 1150.0, "line_total": 2300.0, "confidence": "high"},
+            {"description": "Office chair", "quantity": 1, "unit_price": 3499.0, "line_total": 3499.0, "confidence": "high"},
         ],
         "document_matches_type": True,
     }
@@ -98,7 +102,9 @@ def test_end_to_end_with_fake_claude(demo, monkeypatch, tmp_path):
     client, doc_type = demo
     monkeypatch.setattr("extractor.pipeline.PROJECT_ROOT", tmp_path)
     fake = FakeAnthropic(good_answer())
-    result = process_document(SAMPLE, client, doc_type, anthropic_client=fake, tracer=Tracer(enabled=False))
+    result = process_document(
+        SAMPLE, client, doc_type, anthropic_client=fake, tracer=Tracer(enabled=False), today=TODAY
+    )
 
     assert result["needs_review"] is False
     assert result["fields"]["total_amount"]["value"] == 7998.25
@@ -138,7 +144,9 @@ def test_trace_contains_no_content_by_default(demo, tmp_path, monkeypatch):
         def flush(self):
             pass
 
-    process_document(SAMPLE, client, doc_type, anthropic_client=FakeAnthropic(good_answer()), tracer=SpyTracer())
+    process_document(
+        SAMPLE, client, doc_type, anthropic_client=FakeAnthropic(good_answer()), tracer=SpyTracer(), today=TODAY
+    )
     everything_traced = json.dumps(recorded, default=str)
     assert "Karoo" not in everything_traced
     assert "sample_invoice.pdf" not in everything_traced

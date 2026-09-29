@@ -19,6 +19,7 @@ instructions: |
   - South African invoices often write amounts like "R 1 234,56" (space thousands, comma decimal). Convert to 1234.56.
   - If VAT is shown as a separate line, put it in vat_amount. If the invoice says prices include VAT and shows no VAT line, set vat_amount to null with confidence "low".
   - total_amount is the final amount payable, including VAT.
+  - Copy every number exactly as printed, even if the arithmetic on the invoice is wrong. Never correct or recalculate totals: separate checks compare them afterwards.
 
 fields:
   - name: supplier_name
@@ -74,3 +75,48 @@ line_items:
     - name: line_total
       type: number
       description: Total for this line.
+
+# Checks run AFTER Claude answers (Milestone 2). They catch values that
+# Claude read confidently but that don't make sense together. Each failure
+# becomes a review flag. Check types: sum | rate | row_product | pattern |
+# date_range | duplicate. "hint" is optional extra advice for the reviewer.
+validation:
+  - name: lines_add_up
+    check: sum
+    add: [line_items.line_total]
+    equals_any: [subtotal_excl_vat, total_amount]   # lines may be shown excl. or incl. VAT
+    tolerance: 0.02
+    tolerance_per_line: 0.01                        # suppliers often round per line
+  - name: total_adds_up
+    check: sum
+    add: [subtotal_excl_vat, vat_amount]
+    equals_any: [total_amount]
+    tolerance: 0.02
+  - name: vat_rate_matches
+    check: rate
+    field: vat_amount
+    of: subtotal_excl_vat
+    rate: 0.15                                      # South African VAT
+    tolerance: 0.02
+    tolerance_per_line: 0.01
+    hint: The invoice may include zero-rated items, or the supplier may not be VAT-registered.
+  - name: line_maths
+    check: row_product
+    multiply: [quantity, unit_price]
+    equals: line_total
+    tolerance: 0.02
+    hint: A line discount could also explain this.
+  - name: vat_number_format
+    check: pattern
+    field: supplier_vat_number
+    pattern: '^4\d{9}$'                             # SA: 10 digits starting with 4
+  - name: invoice_date_plausible
+    check: date_range
+    field: invoice_date
+    max_days_in_future: 0
+    max_days_old: 365
+  - name: not_a_duplicate
+    check: duplicate
+    key_sets:                                       # any matching set flags the invoice
+      - [supplier_name, invoice_number]
+      - [invoice_number, total_amount]              # catches supplier-name spelling differences

@@ -23,7 +23,16 @@ def rands(x: float, sa_style: bool) -> str:
     return f"R{x:,.2f}"
 
 
-def make_invoice(filename, supplier, vat_no, inv_no, inv_date, due, items, sa_style=False, faded_vat_no=False):
+def make_invoice(
+    filename, supplier, vat_no, inv_no, inv_date, due, items, sa_style=False, faded_vat_no=False, misprint=None
+):
+    """misprint=(line_number, printed_amount) prints one line total wrongly on purpose.
+    The subtotal, VAT and total stay correct, so only the line checks should fail."""
+    if (OUT / filename).exists():
+        # Regenerating would change the file's bytes (PDFs embed a timestamp),
+        # which changes its document_id. Delete the file first to rebuild it.
+        print(f"Skipped samples/{filename} (already exists)")
+        return
     OUT.mkdir(exist_ok=True)
     c = canvas.Canvas(str(OUT / filename), pagesize=A4)
     w, h = A4
@@ -61,14 +70,15 @@ def make_invoice(filename, supplier, vat_no, inv_no, inv_date, due, items, sa_st
 
     c.setFont("Helvetica", 10)
     subtotal = 0.0
-    for desc, qty, price in items:
+    for line_no, (desc, qty, price) in enumerate(items, start=1):
         y -= 8 * mm
         amount = round(qty * price, 2)
         subtotal += amount
+        printed = misprint[1] if misprint and misprint[0] == line_no else amount
         c.drawString(22 * mm, y, desc)
         c.drawString(120 * mm, y, str(qty))
         c.drawString(140 * mm, y, rands(price, sa_style))
-        c.drawString(170 * mm, y, rands(amount, sa_style))
+        c.drawString(170 * mm, y, rands(printed, sa_style))
 
     vat = round(subtotal * 0.15, 2)
     total = round(subtotal + vat, 2)
@@ -100,4 +110,14 @@ if __name__ == "__main__":
          ("Rusks, buttermilk 1kg", 12, 89.50),
          ("Delivery fee", 1, 150.00)],
         sa_style=True, faded_vat_no=True,
+    )
+    # Milestone 2: line 2 should be 4 x 95.00 = 380.00 but is printed as 350.00,
+    # so the lines don't add up to the (correct) subtotal of 1700.00.
+    make_invoice(
+        "sample_invoice_bad_maths.pdf",
+        "Cape Fresh Produce (Pty) Ltd", "4555666777", "CFP-10233", "22 September 2026", "22 October 2026",
+        [("Tomatoes, 10kg box", 5, 180.00),
+         ("Onions, 10kg bag", 4, 95.00),
+         ("Butternut, 15kg bag", 3, 140.00)],
+        misprint=(2, 350.00),
     )

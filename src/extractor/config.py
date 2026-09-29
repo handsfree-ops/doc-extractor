@@ -10,11 +10,13 @@ straight away, instead of a confusing crash halfway through a run.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal, Union
+from zoneinfo import ZoneInfo
 
 import yaml
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # The project root is two folders up from this file: src/extractor/config.py
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -46,12 +48,133 @@ class LineItemSpec(BaseModel):
     fields: list[FieldSpec] = Field(default_factory=list)
 
 
+# --- Validation checks (Milestone 2) -----------------------------------
+# Each check type below is generic: the YAML says which fields it looks at.
+# extra="forbid" means a misspelled option (e.g. "tolerence") is an error,
+# not silently ignored.
+
+
+class _Check(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str  # shows up in review flags, e.g. "lines_add_up"
+    hint: str = ""  # optional extra explanation added to the flag, e.g. "may include zero-rated items"
+
+
+class SumCheck(_Check):
+    """The `add` values added together should match one of `equals_any`."""
+
+    check: Literal["sum"]
+    add: list[str]  # field names; "line_items.<field>" sums that field over all rows
+    equals_any: list[str]
+    tolerance: float = 0.02
+    tolerance_per_line: float = 0.0  # extra allowance per line item, for per-line rounding
+
+
+class RateCheck(_Check):
+    """`field` should be about `rate` x `of` (e.g. VAT = 15% of subtotal)."""
+
+    check: Literal["rate"]
+    field: str
+    of: str
+    rate: float
+    tolerance: float = 0.02
+    tolerance_per_line: float = 0.0
+
+
+class RowProductCheck(_Check):
+    """On every line item, the `multiply` fields multiplied should equal `equals`."""
+
+    check: Literal["row_product"]
+    multiply: list[str]  # line-item field names, e.g. [quantity, unit_price]
+    equals: str
+    tolerance: float = 0.02
+
+
+class PatternCheck(_Check):
+    """`field` should match a regular expression."""
+
+    check: Literal["pattern"]
+    field: str
+    pattern: str
+
+    @field_validator("pattern")
+    @classmethod
+    def pattern_compiles(cls, v: str) -> str:
+        try:
+            re.compile(v)
+        except re.error as exc:
+            raise ValueError(f"pattern '{v}' is not a valid regular expression: {exc}") from exc
+        return v
+
+
+class DateRangeCheck(_Check):
+    """`field` (a date) shouldn't be in the future or too old."""
+
+    check: Literal["date_range"]
+    field: str
+    max_days_in_future: int = 0
+    max_days_old: int = 365
+
+
+class DuplicateCheck(_Check):
+    """Flag a document if any key set was already seen in a different file."""
+
+    check: Literal["duplicate"]
+    key_sets: list[list[str]]
+
+
+# The "check:" value in the YAML decides which of the types above is used.
+ValidationCheck = Annotated[
+    Union[SumCheck, RateCheck, RowProductCheck, PatternCheck, DateRangeCheck, DuplicateCheck],
+    Field(discriminator="check"),
+]
+
+
 class DocumentType(BaseModel):
     name: str
     description: str
     instructions: str = ""
     fields: list[FieldSpec]
     line_items: LineItemSpec = Field(default_factory=LineItemSpec)
+    validation: list[ValidationCheck] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def checks_use_known_fields(self) -> "DocumentType":
+        """Catch typos: every field a check mentions must exist in this document type."""
+        top = {f.name for f in self.fields}
+        rows = {f.name for f in self.line_items.fields} if self.line_items.enabled else set()
+        seen_names: set[str] = set()
+
+        def need(check_name: str, ref: str, allowed: set[str], kind: str) -> None:
+            if ref not in allowed:
+                raise ValueError(f"validation check '{check_name}' refers to unknown {kind} '{ref}'")
+
+        for c in self.validation:
+            if c.name in seen_names:
+                raise ValueError(f"two validation checks are both named '{c.name}'")
+            seen_names.add(c.name)
+
+            if isinstance(c, SumCheck):
+                for ref in c.add:
+                    if ref.startswith("line_items."):
+                        need(c.name, ref.removeprefix("line_items."), rows, "line-item field")
+                    else:
+                        need(c.name, ref, top, "field")
+                for ref in c.equals_any:
+                    need(c.name, ref, top, "field")
+            elif isinstance(c, RateCheck):
+                need(c.name, c.field, top, "field")
+                need(c.name, c.of, top, "field")
+            elif isinstance(c, RowProductCheck):
+                for ref in [*c.multiply, c.equals]:
+                    need(c.name, ref, rows, "line-item field")
+            elif isinstance(c, (PatternCheck, DateRangeCheck)):
+                need(c.name, c.field, top, "field")
+            elif isinstance(c, DuplicateCheck):
+                for key_set in c.key_sets:
+                    for ref in key_set:
+                        need(c.name, ref, top, "field")
+        return self
 
 
 class ClientConfig(BaseModel):
@@ -64,6 +187,18 @@ class ClientConfig(BaseModel):
     max_file_mb: float = 20
     output_dir: str = "output"
     trace_content: bool = False
+    # Used to decide what "today" is (e.g. for "invoice date is in the future").
+    # Not the computer's clock, because a server often runs in UTC.
+    timezone: str = "Africa/Johannesburg"
+
+    @field_validator("timezone")
+    @classmethod
+    def timezone_exists(cls, v: str) -> str:
+        try:
+            ZoneInfo(v)
+        except Exception as exc:
+            raise ValueError(f"unknown timezone '{v}' (use a name like 'Africa/Johannesburg')") from exc
+        return v
 
     @field_validator("client_id")
     @classmethod

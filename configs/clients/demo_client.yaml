@@ -16,6 +16,9 @@ max_tokens: 4096
 allowed_extensions: [".pdf", ".jpg", ".jpeg", ".png", ".webp"]
 max_file_mb: 20
 
+# Local timezone: decides what "today" is for date checks
+timezone: Africa/Johannesburg
+
 # Output
 output_dir: output                  # results go to output/<client_id>/
 

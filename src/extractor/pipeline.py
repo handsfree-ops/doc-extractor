@@ -3,32 +3,27 @@
 Steps for one document:
   1. Load and check the file.
   2. Send it to Claude with the schema built from the document-type config.
-  3. Decide which fields need a human to look at them.
-  4. Save the result as JSON.
+  3. Decide which fields need a human to look at them:
+     a. Claude's own confidence (Milestone 1)
+     b. the validation checks from the YAML (Milestone 2, see validation.py)
+  4. Save the result as JSON, and remember it for the duplicate check.
 
-Milestone 2 adds maths checks (lines add up, VAT is 15%...) at step 3.
 Milestone 3 adds the spreadsheet at step 4.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .config import PROJECT_ROOT, ClientConfig, DocumentType
+from .config import PROJECT_ROOT, ClientConfig, DocumentType, DuplicateCheck
 from .files import load_document
 from .llm import call_claude
 from .schema import build_system_prompt, build_tool
 from .tracing import Tracer
-
-
-@dataclass
-class ReviewFlag:
-    field: str
-    reason: str
+from .validation import ReviewFlag, SeenInvoices, local_today, run_checks
 
 
 def find_review_flags(doc_type: DocumentType, data: dict) -> list[ReviewFlag]:
@@ -62,8 +57,13 @@ def process_document(
     anthropic_client: Any,
     tracer: Tracer,
     save: bool = True,
+    today: date | None = None,  # tests pass a fixed date; normally "today" in the client's timezone
 ) -> dict:
     doc = load_document(path, client.allowed_extensions, client.max_file_mb)
+    today = today or local_today(client.timezone)
+    # The duplicate memory is only needed if this document type has a duplicate check.
+    uses_duplicates = any(isinstance(c, DuplicateCheck) for c in doc_type.validation)
+    seen = SeenInvoices(seen_invoices_path(client)) if uses_duplicates else None
 
     # What Langfuse sees about the input. Never the file itself unless allowed.
     input_summary = {"document_id": doc.document_id, "media_type": doc.media_type, "size_kb": doc.size_kb}
@@ -92,6 +92,10 @@ def process_document(
             )
 
         flags = find_review_flags(doc_type, llm.data)
+        check_flags, check_statuses = run_checks(
+            doc_type, llm.data, today=today, document_id=doc.document_id, seen=seen
+        )
+        flags += check_flags
         result = {
             "document_id": doc.document_id,
             "source_file": doc.path.name,
@@ -101,6 +105,7 @@ def process_document(
             "model": client.model,
             "needs_review": bool(flags),
             "review_flags": [{"field": f.field, "reason": f.reason} for f in flags],
+            "checks": check_statuses,  # audit trail: what was verified (local only, never traced)
             "fields": {f.name: llm.data.get(f.name) for f in doc_type.fields},
             "line_items": llm.data.get("line_items", []),
             "usage": {"input_tokens": llm.input_tokens, "output_tokens": llm.output_tokens, "seconds": llm.duration_s},
@@ -118,7 +123,15 @@ def process_document(
 
     if save:
         result["saved_to"] = str(save_result(result, client))
+        # Only remember the document once its result is safely saved.
+        if seen is not None:
+            seen.record(doc_type, llm.data, doc.document_id, today)
     return result
+
+
+def seen_invoices_path(client: ClientConfig) -> Path:
+    """Where the duplicate memory for this client lives (inside output/, so never committed)."""
+    return PROJECT_ROOT / client.output_dir / client.client_id / "seen_invoices.json"
 
 
 def save_result(result: dict, client: ClientConfig) -> Path:
