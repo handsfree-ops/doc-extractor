@@ -43,7 +43,7 @@ Each failure becomes a review flag with a plain-English reason.
 **Test:** drop 10 files (mix of PDFs, photos, one non-invoice, one corrupt file) → nothing crashes; the non-invoice is flagged, the corrupt one lands in `failed/`.
 
 ## M5: Evaluation: prove the accuracy
-**Add:** `evals/supplier_invoice/` with 15–20 invoices and the correct answers (JSON). An `eval` command that reports accuracy per field, and **flag quality**: were the wrong fields flagged? were correct ones needlessly flagged? Push scores to Langfuse. Compare `claude-sonnet-5-5` vs `claude-haiku-4-5-20251001` on accuracy and cost.
+**Add:** `evals/supplier_invoice/` with 15–20 invoices and the correct answers (JSON). An `eval` command that reports accuracy per field, and **flag quality**: were the wrong fields flagged? were correct ones needlessly flagged? Push scores to Langfuse. Compare `claude-sonnet-5` vs `claude-haiku-4-5-20251001` on accuracy and cost.
 **Why it matters:** "97% of fields correct, every error caught by the review queue" is what wins clients. It's also your safety net when you change prompts.
 **Test:** the eval runs and prints a table.
 

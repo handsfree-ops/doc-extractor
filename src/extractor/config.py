@@ -58,7 +58,7 @@ class ClientConfig(BaseModel):
     client_id: str
     display_name: str
     document_type: str
-    model: str = "claude-sonnet-5-5"
+    model: str = "claude-sonnet-5"
     max_tokens: int = 4096
     allowed_extensions: list[str] = [".pdf", ".jpg", ".jpeg", ".png", ".webp"]
     max_file_mb: float = 20

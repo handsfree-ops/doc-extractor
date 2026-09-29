@@ -9,7 +9,7 @@ display_name: Demo Client (Pty) Ltd
 document_type: supplier_invoice     # must match a file in configs/document_types/
 
 # Model settings
-model: claude-sonnet-5-5            # try claude-haiku-4-5-20251001 for cheaper, simpler documents
+model: claude-sonnet-5              # try claude-haiku-4-5-20251001 for cheaper, simpler documents
 max_tokens: 4096
 
 # Input rules

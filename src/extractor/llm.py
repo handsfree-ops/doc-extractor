@@ -48,7 +48,8 @@ def call_claude(
     response = client.messages.create(
         model=model,
         max_tokens=max_tokens,
-        temperature=0,  # we want the same answer every time, not creativity
+        # No `temperature` here: Claude Sonnet 5 rejects it. Consistent answers
+        # come from forcing the structured tool below instead.
         system=system_prompt,
         tools=[tool],
         tool_choice={"type": "tool", "name": TOOL_NAME},  # force a structured answer
