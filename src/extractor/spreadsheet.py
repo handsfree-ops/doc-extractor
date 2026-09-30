@@ -11,6 +11,7 @@ Sheets:
   <documents sheet>  one row per document (name from YAML, e.g. "Invoices")
   Line items         one row per line item
   Review queue       one row per review flag, only for flagged documents
+  Failed             files that couldn't be processed (folder mode), and why
   About              what this workbook is and when it was made
 
 Yellow cells have a comment (hover over them) saying why they're yellow.
@@ -85,6 +86,20 @@ def _load_results(client: ClientConfig, doc_type: DocumentType) -> tuple[list[di
             results.append(r)
     results.sort(key=lambda r: r.get("extracted_at", ""))
     return results, unreadable
+
+
+def _load_failures(client: ClientConfig) -> list[dict]:
+    """Failure records written by folder mode (batch.py), oldest first."""
+    failures = []
+    for path in (client_output_dir(client) / "failed").glob("*.json"):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if isinstance(record, dict):
+            failures.append(record)
+    failures.sort(key=lambda r: r.get("failed_at", ""))
+    return failures
 
 
 # --- 2. Where the yellow goes -------------------------------------------------
@@ -300,6 +315,20 @@ def _review_queue_sheet(ws, results, doc_type):
     ws.column_dimensions[get_column_letter(ws.max_column)].width = 90  # reasons are long
 
 
+def _failed_sheet(ws, failures, tz):
+    """Files a person still needs to deal with: they were never extracted."""
+    _header(ws, ["File", "Failed at", "Reason", "Still in failed/ folder"])
+    for row, f in enumerate(failures, start=2):
+        still_there = bool(f.get("moved_to")) and Path(f["moved_to"]).exists()
+        _put(ws, row, 1, f.get("file"))
+        _put(ws, row, 2, _processed_at({"extracted_at": f.get("failed_at", "")}, tz), kind="datetime")
+        _put(ws, row, 3, f.get("reason"))
+        _put(ws, row, 4, "Yes" if still_there else "No",
+             reasons=["Not processed yet: fix the file or ask the client for a new copy."] if still_there else None)
+    _finish(ws)
+    ws.column_dimensions["C"].width = 90
+
+
 def _about_sheet(ws, client, doc_type, generated: datetime, documents: int, need_review: int, unreadable: int):
     lines = [
         ("Document extraction results", ""),
@@ -313,6 +342,8 @@ def _about_sheet(ws, client, doc_type, generated: datetime, documents: int, need
                       "processed. Any edits made here are overwritten."),
         ("Yellow cells", "Something needs a human to check it. Hover over a yellow cell to see why."),
         ("Review queue", "One row per issue, for documents that need review."),
+        ("Failed", "Files that couldn't be processed at all (damaged, empty, wrong type). They are never "
+                   "deleted automatically: fix them or ask the client for a new copy."),
         ("Duplicate of", "If filled in, this document is a copy of an earlier one: leave it out when adding up totals."),
     ]
     if unreadable:
@@ -347,6 +378,7 @@ def build_workbook(client: ClientConfig, doc_type: DocumentType, *, now: datetim
     _documents_sheet(docs_ws, results, doc_type, client.timezone)
     _line_items_sheet(wb.create_sheet("Line items"), results, doc_type)
     _review_queue_sheet(wb.create_sheet("Review queue"), results, doc_type)
+    _failed_sheet(wb.create_sheet("Failed"), _load_failures(client), client.timezone)
     _about_sheet(wb.create_sheet("About"), client, doc_type, generated, len(results), need_review, unreadable)
 
     path = workbook_path(client)

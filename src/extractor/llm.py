@@ -14,7 +14,38 @@ from .schema import TOOL_NAME
 
 
 class ExtractionError(RuntimeError):
-    """Claude's reply couldn't be used."""
+    """A problem with THIS document: Claude couldn't read it, or its reply couldn't be used."""
+
+
+class TemporaryAPIError(RuntimeError):
+    """Not the document's fault (network down, Anthropic busy). Try again later."""
+
+
+class FatalAPIError(RuntimeError):
+    """Nothing will work until a person fixes it (bad API key, no credit, unknown model)."""
+
+
+def _classify(exc: Exception) -> Exception:
+    """Turn an Anthropic SDK error into one of our three kinds (see above)."""
+    import anthropic
+
+    message = getattr(exc, "message", None) or str(exc)
+    if isinstance(exc, (anthropic.AuthenticationError, anthropic.PermissionDeniedError)):
+        return FatalAPIError(f"The Anthropic API key was rejected. Check ANTHROPIC_API_KEY in .env. ({message})")
+    if isinstance(exc, anthropic.NotFoundError):
+        return FatalAPIError(f"Model or endpoint not found. Check 'model' in the client config. ({message})")
+    if isinstance(exc, anthropic.BadRequestError):
+        # Running out of credit comes back as the same error type as a bad
+        # file, so the message is the only way to tell them apart.
+        if "credit balance" in message.lower():
+            return FatalAPIError(f"Your Anthropic credit has run out. Top up in the Console. ({message})")
+        return ExtractionError(f"Claude couldn't read this file (it may be damaged). ({message})")
+    if isinstance(exc, anthropic.APIStatusError) and exc.status_code == 413:
+        return ExtractionError("The file is too large for Claude to accept.")
+    if isinstance(exc, (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.APIStatusError)):
+        # Connection problems, timeouts, rate limits, 5xx/overloaded: none are the file's fault.
+        return TemporaryAPIError(f"Temporary problem reaching Claude; the file will be retried. ({message})")
+    return exc  # something unexpected: let it surface as-is
 
 
 @dataclass
@@ -45,24 +76,30 @@ def call_claude(
     tool: dict,
 ) -> LLMResult:
     started = time.perf_counter()
-    response = client.messages.create(
-        model=model,
-        max_tokens=max_tokens,
-        # No `temperature` here: Claude Sonnet 5 rejects it. Consistent answers
-        # come from forcing the structured tool below instead.
-        system=system_prompt,
-        tools=[tool],
-        tool_choice={"type": "tool", "name": TOOL_NAME},  # force a structured answer
-        messages=[
-            {
-                "role": "user",
-                "content": [
-                    content_block,
-                    {"type": "text", "text": "Extract the data from this document."},
-                ],
-            }
-        ],
-    )
+    try:
+        response = client.messages.create(
+            model=model,
+            max_tokens=max_tokens,
+            # No `temperature` here: Claude Sonnet 5 rejects it. Consistent answers
+            # come from forcing the structured tool below instead.
+            system=system_prompt,
+            tools=[tool],
+            tool_choice={"type": "tool", "name": TOOL_NAME},  # force a structured answer
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        content_block,
+                        {"type": "text", "text": "Extract the data from this document."},
+                    ],
+                }
+            ],
+        )
+    except Exception as exc:
+        classified = _classify(exc)
+        if classified is exc:
+            raise
+        raise classified from exc
     duration = time.perf_counter() - started
 
     if response.stop_reason == "max_tokens":

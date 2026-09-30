@@ -114,7 +114,7 @@ def test_one_row_per_document_other_types_left_out(env):
 def test_headers_in_row_1_and_about_sheet(env):
     env.save(saved_result("aaa"))
     wb = env.build()
-    assert wb.sheetnames == ["Invoices", "Line items", "Review queue", "About"]
+    assert wb.sheetnames == ["Invoices", "Line items", "Review queue", "Failed", "About"]
     assert wb["Invoices"]["A1"].value == "Document ID"
     assert wb["Line items"]["A1"].value == "Document ID"
     assert wb["Review queue"]["A1"].value == "Document ID"

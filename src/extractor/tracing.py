@@ -27,6 +27,20 @@ class _NoOpObservation:
         pass
 
 
+def _mark_error(observation: Any, exc: BaseException) -> None:
+    """Mark a trace step as failed using only the error's TYPE, never its message.
+
+    POPIA: an error message could one day contain a file name or a value.
+    If an exception passed through a Langfuse/OpenTelemetry span, its full
+    message and stack trace would be recorded on the trace. So we catch it
+    inside the span, record just the class name, and re-raise it outside.
+    """
+    try:
+        observation.update(level="ERROR", status_message=type(exc).__name__)
+    except Exception:
+        pass  # tracing must never break extraction
+
+
 class Tracer:
     def __init__(self, enabled: bool | None = None):
         if enabled is None:
@@ -53,6 +67,7 @@ class Tracer:
 
         from langfuse import propagate_attributes
 
+        error: BaseException | None = None
         with self._langfuse.start_as_current_observation(
             as_type="span", name=f"extract:{document_type}", input=input_summary
         ) as span:
@@ -65,7 +80,13 @@ class Tracer:
                 tags=[f"client:{client_id}", f"doctype:{document_type}"],
                 metadata={"client_id": client_id, "document_type": document_type, "document_id": document_id},
             ):
-                yield span
+                try:
+                    yield span
+                except Exception as exc:  # see _mark_error: keep the message out of the trace
+                    error = exc
+                    _mark_error(span, exc)
+        if error is not None:
+            raise error
 
     @contextmanager
     def llm_call(self, *, model: str, input_summary: dict) -> Iterator[Any]:
@@ -73,10 +94,17 @@ class Tracer:
         if not self.enabled:
             yield _NoOpObservation()
             return
+        error: BaseException | None = None
         with self._langfuse.start_as_current_observation(
             as_type="generation", name="claude-extract", model=model, input=input_summary
         ) as generation:
-            yield generation
+            try:
+                yield generation
+            except Exception as exc:  # see _mark_error
+                error = exc
+                _mark_error(generation, exc)
+        if error is not None:
+            raise error
 
     def flush(self) -> None:
         """Send any buffered traces before the program exits."""

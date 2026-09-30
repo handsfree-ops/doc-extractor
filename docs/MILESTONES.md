@@ -41,6 +41,7 @@ Each failure becomes a review flag with a plain-English reason.
 ## M4: Batch processing and an inbox folder
 **Add:** `--folder inbox/demo_client` processes every file; moves each to `processed/` or `failed/`; shrinks huge phone photos before sending; prints a run summary (count, flagged, cost estimate). Add a retention setting that deletes originals after N days.
 **Test:** drop 10 files (mix of PDFs, photos, one non-invoice, one corrupt file) → nothing crashes; the non-invoice is flagged, the corrupt one lands in `failed/`.
+**Retention warning:** retention only deletes originals from `processed/` (never `failed/`). Only enable it if the client keeps originals elsewhere (e.g. email or their accounting system): this system is not the client's record archive, and SA businesses generally must keep invoices for 5 years (SARS). Confirm with the client and their accountant.
 
 ## M5: Evaluation: prove the accuracy
 **Add:** `evals/supplier_invoice/` with 15–20 invoices and the correct answers (JSON). An `eval` command that reports accuracy per field, and **flag quality**: were the wrong fields flagged? were correct ones needlessly flagged? Push scores to Langfuse. Compare `claude-sonnet-5` vs `claude-haiku-4-5-20251001` on accuracy and cost.

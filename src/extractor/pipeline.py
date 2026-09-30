@@ -26,19 +26,28 @@ from .tracing import Tracer
 from .validation import ReviewFlag, SeenInvoices, local_today, run_checks
 
 
+def is_wrong_document_type(data: dict) -> bool:
+    return data.get("document_matches_type") is False
+
+
 def find_review_flags(doc_type: DocumentType, data: dict) -> list[ReviewFlag]:
     """Milestone 1 rules: flag anything Claude isn't sure about or couldn't find."""
+    if is_wrong_document_type(data):
+        # One clear flag is enough. "Required field missing" x 6 for a letter
+        # that was never an invoice would just be noise in the review queue.
+        return [ReviewFlag("document", f"Does not look like a {doc_type.name.replace('_', ' ')}")]
+
     flags: list[ReviewFlag] = []
-
-    if data.get("document_matches_type") is False:
-        flags.append(ReviewFlag("document", f"Does not look like a {doc_type.name.replace('_', ' ')}"))
-
     for field in doc_type.fields:
         item = data.get(field.name) or {}
         value, confidence = item.get("value"), item.get("confidence", "low")
         note = (item.get("note") or "").strip()
         if field.required and value in (None, ""):
-            flags.append(ReviewFlag(field.name, "Required field missing"))
+            flags.append(ReviewFlag(field.name, "Required field missing" + (f": {note}" if note else "")))
+        elif value in (None, "") and note:
+            # Claude saw something it couldn't record as a value (e.g. "30 days"
+            # instead of a date). Without this, it would be silently dropped.
+            flags.append(ReviewFlag(field.name, f"Something was seen but not recorded: {note}"))
         elif value not in (None, "") and confidence != "high":
             flags.append(ReviewFlag(field.name, f"{confidence} confidence" + (f": {note}" if note else "")))
 
@@ -59,7 +68,7 @@ def process_document(
     save: bool = True,
     today: date | None = None,  # tests pass a fixed date; normally "today" in the client's timezone
 ) -> dict:
-    doc = load_document(path, client.allowed_extensions, client.max_file_mb)
+    doc = load_document(path, client.allowed_extensions, client.max_file_mb, client.max_image_px)
     today = today or local_today(client.timezone)
     # The duplicate memory is only needed if this document type has a duplicate check.
     uses_duplicates = any(isinstance(c, DuplicateCheck) for c in doc_type.validation)
@@ -92,10 +101,15 @@ def process_document(
             )
 
         flags = find_review_flags(doc_type, llm.data)
-        check_flags, check_statuses = run_checks(
-            doc_type, llm.data, today=today, document_id=doc.document_id, seen=seen
-        )
-        flags += check_flags
+        wrong_type = is_wrong_document_type(llm.data)
+        if wrong_type:
+            # Checks only make sense on the right kind of document.
+            check_statuses = {c.name: f"skipped: not a {doc_type.name}" for c in doc_type.validation}
+        else:
+            check_flags, check_statuses = run_checks(
+                doc_type, llm.data, today=today, document_id=doc.document_id, seen=seen
+            )
+            flags += check_flags
         result = {
             "document_id": doc.document_id,
             "source_file": doc.path.name,
@@ -123,8 +137,9 @@ def process_document(
 
     if save:
         result["saved_to"] = str(save_result(result, client))
-        # Only remember the document once its result is safely saved.
-        if seen is not None:
+        # Only remember the document once its result is safely saved
+        # (and never a document of the wrong type: it isn't an invoice to match against).
+        if seen is not None and not wrong_type:
             seen.record(doc_type, llm.data, doc.document_id, today)
     return result
 

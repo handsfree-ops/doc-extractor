@@ -42,7 +42,11 @@ def build_tool_schema(doc_type: DocumentType) -> dict:
                 "confidence": {"type": "string", "enum": CONFIDENCE_LEVELS},
                 "note": {
                     "type": "string",
-                    "description": "Short reason if confidence is not high (e.g. 'blurry', 'not on document'). Empty if high.",
+                    "description": (
+                        "Short reason if confidence is not high (e.g. 'blurry', 'partly cut off'). "
+                        "Empty if high. Also empty if the field simply isn't on the document. "
+                        "If you saw something related that you couldn't record as the value, say what."
+                    ),
                 },
             },
             "required": ["value", "confidence"],
@@ -90,7 +94,8 @@ Document type: {doc_type.name}
 
 General rules:
 - Only record what you can actually see in the document. Never guess or invent values.
-- If a field is not on the document, set value to null and confidence to "low".
+- If a field is not on the document, set value to null, confidence to "low" and leave the note empty.
+- If you can see something related to a field but can't record it as its value, set value to null and explain in the note (a person will review it).
 - Confidence:
   - "high": clearly printed and unambiguous.
   - "medium": readable but you had to interpret (unclear layout, partly cut off, handwriting).

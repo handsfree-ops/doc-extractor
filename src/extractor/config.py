@@ -133,7 +133,7 @@ ValidationCheck = Annotated[
 # --- Spreadsheet output (Milestone 3) --------------------------------------
 
 # Sheet names the workbook always uses; the documents sheet can't clash with them.
-FIXED_SHEETS = ("Line items", "Review queue", "About")
+FIXED_SHEETS = ("Line items", "Review queue", "Failed", "About")
 
 
 class SpreadsheetSpec(BaseModel):
@@ -220,6 +220,12 @@ class ClientConfig(BaseModel):
     # Used to decide what "today" is (e.g. for "invoice date is in the future").
     # Not the computer's clock, because a server often runs in UTC.
     timezone: str = "Africa/Johannesburg"
+    # Photos larger than this (longest side, in pixels) are shrunk before sending.
+    max_image_px: int = Field(default=2000, ge=500, le=8000)
+    # Delete original files from inbox/<client>/processed after this many days.
+    # None (the default) means never delete. failed/ and extracted results are
+    # always kept. Only enable if the client keeps originals elsewhere (SARS: 5 years).
+    retention_days: int | None = Field(default=None, ge=1)
 
     @field_validator("timezone")
     @classmethod
@@ -255,6 +261,20 @@ def _read_yaml(path: Path) -> dict:
 
 def load_document_type(name: str, config_dir: Path = CONFIG_DIR) -> DocumentType:
     return DocumentType(**_read_yaml(config_dir / "document_types" / f"{name}.yaml"))
+
+
+class ModelPrice(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    input: float = Field(ge=0)  # US dollars per million input tokens
+    output: float = Field(ge=0)
+
+
+def load_model_prices(config_dir: Path = CONFIG_DIR) -> dict[str, ModelPrice]:
+    """Prices from configs/models.yaml (for cost estimates only)."""
+    path = config_dir / "models.yaml"
+    if not path.exists():
+        return {}
+    return {model: ModelPrice(**price) for model, price in _read_yaml(path).items()}
 
 
 def load_client(client_id: str, config_dir: Path = CONFIG_DIR) -> tuple[ClientConfig, DocumentType]:

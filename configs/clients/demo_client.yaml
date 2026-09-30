@@ -15,6 +15,18 @@ max_tokens: 4096
 # Input rules
 allowed_extensions: [".pdf", ".jpg", ".jpeg", ".png", ".webp"]
 max_file_mb: 20
+max_image_px: 2000                  # photos are shrunk to this (longest side) before sending
+
+# Retention (POPIA data minimisation): delete ORIGINAL files from
+# inbox/<client_id>/processed after this many days. failed/ is never
+# auto-deleted. Extracted results (JSON, workbook) are kept.
+# Leave out to never delete.
+#
+# ONLY ENABLE IF THE CLIENT KEEPS ORIGINALS ELSEWHERE (e.g. in email or their
+# accounting system). This system is not the client's record archive: SA
+# businesses generally must keep invoices for 5 years (SARS). Confirm with the
+# client and their accountant before turning this on.
+retention_days: 30
 
 # Local timezone: decides what "today" is for date checks
 timezone: Africa/Johannesburg

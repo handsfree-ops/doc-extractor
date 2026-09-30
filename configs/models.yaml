@@ -1,0 +1,17 @@
+# Model prices, used only for the cost ESTIMATE in the run summary.
+# US dollars per million tokens (standard rates, no batch or caching discounts).
+# Checked against platform.claude.com/docs/en/about-claude/pricing on 2026-09-30.
+# Prices change: check that page now and then and update these numbers.
+# A model missing from this list simply shows "cost unknown".
+
+claude-sonnet-5:
+  input: 2.00
+  output: 10.00
+
+claude-sonnet-5-5:
+  input: 2.00
+  output: 10.00
+
+claude-haiku-4-5-20251001:
+  input: 1.00
+  output: 5.00

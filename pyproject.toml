@@ -11,6 +11,7 @@ dependencies = [
     "python-dotenv>=1",
     "tzdata",  # timezone data; Windows doesn't ship it with Python
     "openpyxl>=3.1",  # writes the Excel workbook (Milestone 3)
+    "pillow>=10.1",  # shrinks and cleans photos before sending (Milestone 4)
 ]
 
 [project.optional-dependencies]

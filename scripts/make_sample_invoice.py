@@ -24,17 +24,18 @@ def rands(x: float, sa_style: bool) -> str:
 
 
 def make_invoice(
-    filename, supplier, vat_no, inv_no, inv_date, due, items, sa_style=False, faded_vat_no=False, misprint=None
+    filename, supplier, vat_no, inv_no, inv_date, due, items, sa_style=False, faded_vat_no=False, misprint=None,
+    out_dir=OUT,
 ):
     """misprint=(line_number, printed_amount) prints one line total wrongly on purpose.
     The subtotal, VAT and total stay correct, so only the line checks should fail."""
-    if (OUT / filename).exists():
+    if (out_dir / filename).exists():
         # Regenerating would change the file's bytes (PDFs embed a timestamp),
         # which changes its document_id. Delete the file first to rebuild it.
-        print(f"Skipped samples/{filename} (already exists)")
+        print(f"Skipped {out_dir.name}/{filename} (already exists)")
         return
-    OUT.mkdir(exist_ok=True)
-    c = canvas.Canvas(str(OUT / filename), pagesize=A4)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    c = canvas.Canvas(str(out_dir / filename), pagesize=A4)
     w, h = A4
     y = h - 25 * mm
 
@@ -92,7 +93,7 @@ def make_invoice(
     c.setFont("Helvetica", 8)
     c.drawString(20 * mm, 20 * mm, "Banking: Fictional Bank, Acc 000000000, Branch 000000. Fictional sample document.")
     c.save()
-    print(f"Created samples/{filename}  (subtotal {subtotal:.2f}, VAT {vat:.2f}, total {total:.2f})")
+    print(f"Created {out_dir.name}/{filename}  (subtotal {subtotal:.2f}, VAT {vat:.2f}, total {total:.2f})")
 
 
 if __name__ == "__main__":

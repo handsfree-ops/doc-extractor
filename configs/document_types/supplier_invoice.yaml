@@ -20,6 +20,7 @@ instructions: |
   - If VAT is shown as a separate line, put it in vat_amount. If the invoice says prices include VAT and shows no VAT line, set vat_amount to null with confidence "low".
   - total_amount is the final amount payable, including VAT.
   - Copy every number exactly as printed, even if the arithmetic on the invoice is wrong. Never correct or recalculate totals: separate checks compare them afterwards.
+  - Exception: if the due date is given as payment terms (e.g. "30 days"), calculate due_date from the invoice date, set its confidence to "medium" and say so in the note. This is the one allowed calculation.
 
 fields:
   - name: supplier_name

@@ -34,11 +34,16 @@ The owner is a beginner programmer. When making changes:
 - `src/extractor/validation.py`: the YAML-driven checks (sums, VAT rate, duplicates...) + audit trail
 - `src/extractor/pipeline.py`: one document end to end + review flags
 - `src/extractor/spreadsheet.py`: rebuilds the client's Excel workbook from the saved JSON results
+- `src/extractor/batch.py`: `--folder` mode: process an inbox, sort into processed/ and failed/, retention
+- `configs/models.yaml`: model prices, used only for the run's cost estimate
 - `src/extractor/cli.py`: `python -m extractor.cli <files> --client <id>`
 - `tests/`: run offline with a fake Claude client (no API cost)
 
 ## Commands
 - Run: `python -m extractor.cli samples/sample_invoice.pdf --client demo_client`
+- Run a whole inbox: `python -m extractor.cli --folder inbox/demo_client --client demo_client`
+  (add `--debug` while developing, so unexpected errors crash with a full stack trace)
+- Make a fictional test inbox: `python scripts/make_test_inbox.py`
 - Test: `pytest`
 - Make a sample invoice: `python scripts/make_sample_invoice.py`
 - Rebuild the Excel workbook (free, no Claude calls): `python -m extractor.spreadsheet --client demo_client`
