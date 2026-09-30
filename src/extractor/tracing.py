@@ -42,19 +42,40 @@ def _mark_error(observation: Any, exc: BaseException) -> None:
 
 
 class Tracer:
-    def __init__(self, enabled: bool | None = None):
+    def __init__(self, enabled: bool | None = None, *, environment: str | None = None,
+                 extra_tags: list[str] | None = None):
+        """environment: e.g. "eval", so evaluation runs never mix with client traffic.
+        extra_tags: added to every trace, e.g. ["eval", "model:claude-sonnet-5"]."""
         if enabled is None:
             enabled = bool(os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY"))
         self.enabled = enabled
+        self.extra_tags = list(extra_tags or [])
+        self.last_trace_id: str | None = None  # so the evaluation can attach scores
         self._langfuse = None
         if self.enabled:
             try:
-                from langfuse import get_client
+                if environment:
+                    # The v4 SDK sets the environment when the client is created.
+                    from langfuse import Langfuse
 
-                self._langfuse = get_client()
+                    self._langfuse = Langfuse(environment=environment)
+                else:
+                    from langfuse import get_client
+
+                    self._langfuse = get_client()
             except Exception as exc:  # tracing must never break extraction
                 print(f"[tracing] Langfuse disabled: {exc}", file=sys.stderr)
                 self.enabled = False
+
+    def score(self, trace_id: str | None, name: str, value: float, comment: str | None = None) -> None:
+        """Attach a numeric score (e.g. field_accuracy) to a trace. Numbers only, never content."""
+        if not self.enabled or not trace_id:
+            return
+        try:
+            self._langfuse.create_score(trace_id=trace_id, name=name, value=float(value),
+                                        data_type="NUMERIC", comment=comment)
+        except Exception as exc:  # tracing must never break the run
+            print(f"[tracing] score not sent: {type(exc).__name__}", file=sys.stderr)
 
     @contextmanager
     def document_run(
@@ -71,13 +92,14 @@ class Tracer:
         with self._langfuse.start_as_current_observation(
             as_type="span", name=f"extract:{document_type}", input=input_summary
         ) as span:
+            self.last_trace_id = getattr(span, "trace_id", None)
             # propagate_attributes stamps these onto the trace and every
             # child observation, so filtering by client works everywhere.
             with propagate_attributes(
                 trace_name=f"extract:{document_type}",
                 user_id=client_id,  # lets you use Langfuse's "Users" view as a per-client view
                 session_id=document_id,
-                tags=[f"client:{client_id}", f"doctype:{document_type}"],
+                tags=[f"client:{client_id}", f"doctype:{document_type}", *self.extra_tags],
                 metadata={"client_id": client_id, "document_type": document_type, "document_id": document_id},
             ):
                 try:

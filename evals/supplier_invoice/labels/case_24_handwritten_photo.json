@@ -1,0 +1,41 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Bongani Plumbing",
+    "supplier_vat_number": "4468024680",
+    "invoice_number": "BP-017",
+    "invoice_date": "2026-09-24",
+    "due_date": "2026-10-08",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 1000.0,
+    "vat_amount": 150.0,
+    "total_amount": 1150.0
+  },
+  "line_items": [
+    {
+      "description": "Geyser element replaced",
+      "quantity": 1,
+      "unit_price": 650.0,
+      "line_total": 650.0
+    },
+    {
+      "description": "Call-out fee",
+      "quantity": 1,
+      "unit_price": 350.0,
+      "line_total": 350.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [
+    "supplier_name",
+    "supplier_vat_number",
+    "invoice_number",
+    "invoice_date",
+    "due_date",
+    "currency",
+    "subtotal_excl_vat",
+    "vat_amount",
+    "total_amount"
+  ],
+  "notes": "Handwriting-style font, photographed with a slight skew."
+}

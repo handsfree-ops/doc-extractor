@@ -1,0 +1,31 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Highveld Hardware (Pty) Ltd",
+    "supplier_vat_number": "4111222333",
+    "invoice_number": "HH-5521",
+    "invoice_date": "2026-09-18",
+    "due_date": "2026-10-18",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 2154.0,
+    "vat_amount": 323.1,
+    "total_amount": 2477.1
+  },
+  "line_items": [
+    {
+      "description": "Wood screws, box of 200",
+      "quantity": 3,
+      "unit_price": 85.0,
+      "line_total": 255.0
+    },
+    {
+      "description": "Cordless drill 18V",
+      "quantity": 1,
+      "unit_price": 1899.0,
+      "line_total": 1899.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "Stored sideways with an EXIF rotation note and fake GPS."
+}

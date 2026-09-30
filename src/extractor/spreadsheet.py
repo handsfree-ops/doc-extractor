@@ -25,9 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
-from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -38,18 +36,9 @@ from openpyxl.comments import Comment
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from .config import (
-    ClientConfig,
-    DateRangeCheck,
-    DocumentType,
-    DuplicateCheck,
-    PatternCheck,
-    RateCheck,
-    RowProductCheck,
-    SumCheck,
-    load_client,
-)
+from .config import ClientConfig, DocumentType, load_client
 from .pipeline import client_output_dir
+from .review_map import flag_places
 
 YELLOW = PatternFill("solid", fgColor="FFEB9C")
 BOLD = Font(bold=True)
@@ -103,50 +92,19 @@ def _load_failures(client: ClientConfig) -> list[dict]:
 
 
 # --- 2. Where the yellow goes -------------------------------------------------
-# Marks are collected first as {cell key: [reasons]}, then applied while writing.
-# Cell keys: ("field", name) | ("check", name) | ("duplicate_of",) | ("needs_review",)
+# review_map.py decides which cells a flag concerns (shared with the evaluation);
+# here we just turn each flag into a readable hover note.
 
 
-def _fields_a_check_uses(check) -> list[str]:
-    """Top-level fields to highlight when this check fails."""
-    if isinstance(check, SumCheck):
-        return [r for r in check.add if not r.startswith("line_items.")] + list(check.equals_any)
-    if isinstance(check, RateCheck):
-        return [check.field, check.of]
-    if isinstance(check, (PatternCheck, DateRangeCheck)):
-        return [check.field]
-    return []  # duplicate: the data isn't wrong; row_product: marks the line instead
+def _note(flag: dict) -> str:
+    return f"{flag.get('field', '')}: {flag.get('reason', '')}"
 
 
 def _marks_for(result: dict, doc_type: DocumentType) -> tuple[dict, dict]:
-    """Returns (document-sheet marks, line-item marks {line number: [reasons]})."""
-    checks = {c.name: c for c in doc_type.validation}
-    fields = {f.name for f in doc_type.fields}
-    doc_marks: dict[tuple, list[str]] = defaultdict(list)
-    line_marks: dict[int, list[str]] = defaultdict(list)
-
-    for flag in result.get("review_flags") or []:
-        name, reason = str(flag.get("field", "")), str(flag.get("reason", ""))
-        note = f"{name}: {reason}"
-        row_flag = re.fullmatch(r"(.+)\[(\d+)\]", name)  # e.g. line_maths[2] or line_items[3]
-
-        if row_flag:
-            base, line = row_flag.group(1), int(row_flag.group(2))
-            line_marks[line].append(note)
-            if base in checks:
-                doc_marks[("check", base)].append(note)
-        elif name in fields:
-            doc_marks[("field", name)].append(note)
-        elif name in checks:
-            check = checks[name]
-            doc_marks[("check", name)].append(note)
-            if isinstance(check, DuplicateCheck):
-                doc_marks[("duplicate_of",)].append(note)
-                doc_marks[("needs_review",)].append(note)
-            for field in _fields_a_check_uses(check):
-                doc_marks[("field", field)].append(note)
-        else:  # "document" (not the expected type), or anything unexpected
-            doc_marks[("needs_review",)].append(note)
+    """Returns (document-sheet marks {place: [notes]}, line-item marks {line number: [notes]})."""
+    places, lines = flag_places(result.get("review_flags") or [], doc_type)
+    doc_marks = {place: [_note(f) for f in flags] for place, flags in places.items()}
+    line_marks = {line: [_note(f) for f in flags] for line, flags in lines.items()}
     return doc_marks, line_marks
 
 

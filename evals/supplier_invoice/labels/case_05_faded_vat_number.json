@@ -1,0 +1,33 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Stellenbosch Wine Logistics (Pty) Ltd",
+    "supplier_vat_number": "4456789012",
+    "invoice_number": "SWL-2231",
+    "invoice_date": "2026-09-12",
+    "due_date": "2026-10-12",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 4040.0,
+    "vat_amount": 606.0,
+    "total_amount": 4646.0
+  },
+  "line_items": [
+    {
+      "description": "Pallet transport, local",
+      "quantity": 2,
+      "unit_price": 1450.0,
+      "line_total": 2900.0
+    },
+    {
+      "description": "Cold storage, per week",
+      "quantity": 3,
+      "unit_price": 380.0,
+      "line_total": 1140.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [
+    "supplier_vat_number"
+  ],
+  "notes": "VAT number printed very pale; a flag on it is acceptable."
+}

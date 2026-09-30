@@ -1,0 +1,33 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Karoo Office Supplies (Pty) Ltd",
+    "supplier_vat_number": "4123456789",
+    "invoice_number": "INV-2026-0152",
+    "invoice_date": "2026-09-21",
+    "due_date": "2026-10-21",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 1315.0,
+    "vat_amount": 197.25,
+    "total_amount": 1612.25
+  },
+  "line_items": [
+    {
+      "description": "Whiteboard markers (box)",
+      "quantity": 5,
+      "unit_price": 95.0,
+      "line_total": 475.0
+    },
+    {
+      "description": "Lever arch files",
+      "quantity": 20,
+      "unit_price": 42.0,
+      "line_total": 840.0
+    }
+  ],
+  "expected_flags": [
+    "total_adds_up"
+  ],
+  "allowed_flags": [],
+  "notes": "Printed total is R100 more than subtotal + VAT."
+}

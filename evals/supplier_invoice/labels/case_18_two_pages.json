@@ -1,0 +1,199 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Cape Builders Warehouse (Pty) Ltd",
+    "supplier_vat_number": "4357911246",
+    "invoice_number": "CBW-120045",
+    "invoice_date": "2026-09-23",
+    "due_date": "2026-10-23",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 17825.0,
+    "vat_amount": 2673.75,
+    "total_amount": 20498.75
+  },
+  "line_items": [
+    {
+      "description": "Building material item 01",
+      "quantity": 2,
+      "unit_price": 57.5,
+      "line_total": 115.0
+    },
+    {
+      "description": "Building material item 02",
+      "quantity": 3,
+      "unit_price": 70.0,
+      "line_total": 210.0
+    },
+    {
+      "description": "Building material item 03",
+      "quantity": 4,
+      "unit_price": 82.5,
+      "line_total": 330.0
+    },
+    {
+      "description": "Building material item 04",
+      "quantity": 1,
+      "unit_price": 95.0,
+      "line_total": 95.0
+    },
+    {
+      "description": "Building material item 05",
+      "quantity": 2,
+      "unit_price": 107.5,
+      "line_total": 215.0
+    },
+    {
+      "description": "Building material item 06",
+      "quantity": 3,
+      "unit_price": 120.0,
+      "line_total": 360.0
+    },
+    {
+      "description": "Building material item 07",
+      "quantity": 4,
+      "unit_price": 132.5,
+      "line_total": 530.0
+    },
+    {
+      "description": "Building material item 08",
+      "quantity": 1,
+      "unit_price": 145.0,
+      "line_total": 145.0
+    },
+    {
+      "description": "Building material item 09",
+      "quantity": 2,
+      "unit_price": 157.5,
+      "line_total": 315.0
+    },
+    {
+      "description": "Building material item 10",
+      "quantity": 3,
+      "unit_price": 170.0,
+      "line_total": 510.0
+    },
+    {
+      "description": "Building material item 11",
+      "quantity": 4,
+      "unit_price": 182.5,
+      "line_total": 730.0
+    },
+    {
+      "description": "Building material item 12",
+      "quantity": 1,
+      "unit_price": 195.0,
+      "line_total": 195.0
+    },
+    {
+      "description": "Building material item 13",
+      "quantity": 2,
+      "unit_price": 207.5,
+      "line_total": 415.0
+    },
+    {
+      "description": "Building material item 14",
+      "quantity": 3,
+      "unit_price": 220.0,
+      "line_total": 660.0
+    },
+    {
+      "description": "Building material item 15",
+      "quantity": 4,
+      "unit_price": 232.5,
+      "line_total": 930.0
+    },
+    {
+      "description": "Building material item 16",
+      "quantity": 1,
+      "unit_price": 245.0,
+      "line_total": 245.0
+    },
+    {
+      "description": "Building material item 17",
+      "quantity": 2,
+      "unit_price": 257.5,
+      "line_total": 515.0
+    },
+    {
+      "description": "Building material item 18",
+      "quantity": 3,
+      "unit_price": 270.0,
+      "line_total": 810.0
+    },
+    {
+      "description": "Building material item 19",
+      "quantity": 4,
+      "unit_price": 282.5,
+      "line_total": 1130.0
+    },
+    {
+      "description": "Building material item 20",
+      "quantity": 1,
+      "unit_price": 295.0,
+      "line_total": 295.0
+    },
+    {
+      "description": "Building material item 21",
+      "quantity": 2,
+      "unit_price": 307.5,
+      "line_total": 615.0
+    },
+    {
+      "description": "Building material item 22",
+      "quantity": 3,
+      "unit_price": 320.0,
+      "line_total": 960.0
+    },
+    {
+      "description": "Building material item 23",
+      "quantity": 4,
+      "unit_price": 332.5,
+      "line_total": 1330.0
+    },
+    {
+      "description": "Building material item 24",
+      "quantity": 1,
+      "unit_price": 345.0,
+      "line_total": 345.0
+    },
+    {
+      "description": "Building material item 25",
+      "quantity": 2,
+      "unit_price": 357.5,
+      "line_total": 715.0
+    },
+    {
+      "description": "Building material item 26",
+      "quantity": 3,
+      "unit_price": 370.0,
+      "line_total": 1110.0
+    },
+    {
+      "description": "Building material item 27",
+      "quantity": 4,
+      "unit_price": 382.5,
+      "line_total": 1530.0
+    },
+    {
+      "description": "Building material item 28",
+      "quantity": 1,
+      "unit_price": 395.0,
+      "line_total": 395.0
+    },
+    {
+      "description": "Building material item 29",
+      "quantity": 2,
+      "unit_price": 407.5,
+      "line_total": 815.0
+    },
+    {
+      "description": "Building material item 30",
+      "quantity": 3,
+      "unit_price": 420.0,
+      "line_total": 1260.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "30 lines spread over two pages; totals on page 2."
+}

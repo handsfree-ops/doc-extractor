@@ -1,0 +1,37 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Mzansi Electrical Supplies (Pty) Ltd",
+    "supplier_vat_number": "4135792468",
+    "invoice_number": "MES-2209",
+    "invoice_date": "2026-09-20",
+    "due_date": "2026-10-20",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 4885.0,
+    "vat_amount": 732.75,
+    "total_amount": 5617.75
+  },
+  "line_items": [
+    {
+      "description": "LED downlight 9W",
+      "quantity": 24,
+      "unit_price": 54.0,
+      "line_total": 1296.0
+    },
+    {
+      "description": "Cable 2.5mm twin+earth (100m)",
+      "quantity": 2,
+      "unit_price": 1450.0,
+      "line_total": 2900.0
+    },
+    {
+      "description": "DB board 12-way",
+      "quantity": 1,
+      "unit_price": 689.0,
+      "line_total": 689.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "Photo: page rotated 2.5 degrees on a desk with a shadow."
+}

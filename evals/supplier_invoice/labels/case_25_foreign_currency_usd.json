@@ -1,0 +1,34 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "CloudDesk Software Inc.",
+    "supplier_vat_number": null,
+    "invoice_number": "CDS-2026-88341",
+    "invoice_date": "2026-09-01",
+    "due_date": "2026-09-01",
+    "currency": "USD",
+    "subtotal_excl_vat": 69.99,
+    "vat_amount": null,
+    "total_amount": 69.99
+  },
+  "line_items": [
+    {
+      "description": "Team plan, 5 seats (monthly)",
+      "quantity": 5,
+      "unit_price": 12.0,
+      "line_total": 60.0
+    },
+    {
+      "description": "Extra storage 100GB",
+      "quantity": 1,
+      "unit_price": 9.99,
+      "line_total": 9.99
+    }
+  ],
+  "expected_flags": [
+    "currency_is_zar",
+    "vat_amount"
+  ],
+  "allowed_flags": [],
+  "notes": "USD, no VAT line: flagged visibly for currency and for the missing VAT amount, not passed silently."
+}

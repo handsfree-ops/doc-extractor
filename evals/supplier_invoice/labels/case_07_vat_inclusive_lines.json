@@ -1,0 +1,37 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Overberg Farm Supplies (Pty) Ltd",
+    "supplier_vat_number": "4678901234",
+    "invoice_number": "OFS-11820",
+    "invoice_date": "2026-09-14",
+    "due_date": "2026-10-14",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 5270.0,
+    "vat_amount": 790.5,
+    "total_amount": 6060.5
+  },
+  "line_items": [
+    {
+      "description": "Chicken feed 50kg",
+      "quantity": 6,
+      "unit_price": 483.0,
+      "line_total": 2898.0
+    },
+    {
+      "description": "Fencing wire 50m",
+      "quantity": 4,
+      "unit_price": 419.75,
+      "line_total": 1679.0
+    },
+    {
+      "description": "Water trough",
+      "quantity": 1,
+      "unit_price": 1483.5,
+      "line_total": 1483.5
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "Line prices and amounts include VAT; lines add up to the total. No line_maths flags expected."
+}

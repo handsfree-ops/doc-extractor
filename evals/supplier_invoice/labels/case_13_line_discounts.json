@@ -1,0 +1,40 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Tygerberg Tech Supplies (Pty) Ltd",
+    "supplier_vat_number": "4901234567",
+    "invoice_number": "TTS-3390",
+    "invoice_date": "2026-09-11",
+    "due_date": "2026-10-11",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 12202.4,
+    "vat_amount": 1830.36,
+    "total_amount": 14032.76
+  },
+  "line_items": [
+    {
+      "description": "27in monitor",
+      "quantity": 2,
+      "unit_price": 3299.0,
+      "line_total": 5938.2
+    },
+    {
+      "description": "USB-C docking station",
+      "quantity": 2,
+      "unit_price": 1899.0,
+      "line_total": 3798.0
+    },
+    {
+      "description": "Wireless keyboard + mouse",
+      "quantity": 4,
+      "unit_price": 649.0,
+      "line_total": 2466.2
+    }
+  ],
+  "expected_flags": [
+    "line_maths[1]",
+    "line_maths[3]"
+  ],
+  "allowed_flags": [],
+  "notes": "KNOWN LIMITATION: discounted lines make qty x unit price differ from the line total, so line_maths flags them."
+}

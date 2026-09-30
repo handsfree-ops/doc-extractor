@@ -1,0 +1,47 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Durban Office Furniture (Pty) Ltd",
+    "supplier_vat_number": "4246813579",
+    "invoice_number": "DOF-9031",
+    "invoice_date": "2026-09-09",
+    "due_date": "2026-10-09",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 9470.0,
+    "vat_amount": 1420.5,
+    "total_amount": 10890.5
+  },
+  "line_items": [
+    {
+      "description": "Office desk 1600mm",
+      "quantity": 2,
+      "unit_price": 2450.0,
+      "line_total": 4900.0
+    },
+    {
+      "description": "Filing cabinet 3-drawer",
+      "quantity": 1,
+      "unit_price": 1790.0,
+      "line_total": 1790.0
+    },
+    {
+      "description": "Visitor chair",
+      "quantity": 4,
+      "unit_price": 695.0,
+      "line_total": 2780.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [
+    "supplier_name",
+    "supplier_vat_number",
+    "invoice_number",
+    "invoice_date",
+    "due_date",
+    "currency",
+    "subtotal_excl_vat",
+    "vat_amount",
+    "total_amount"
+  ],
+  "notes": "Degraded photo: extraction may be uncertain, but anything wrong must be FLAGGED."
+}

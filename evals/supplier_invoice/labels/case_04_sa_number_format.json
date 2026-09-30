@@ -1,0 +1,37 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Boland Bakery Wholesale CC",
+    "supplier_vat_number": "4987654321",
+    "invoice_number": "BBW/0932",
+    "invoice_date": "2026-09-03",
+    "due_date": "2026-10-03",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 2844.0,
+    "vat_amount": 426.6,
+    "total_amount": 3270.6
+  },
+  "line_items": [
+    {
+      "description": "Sourdough loaves (crate of 20)",
+      "quantity": 3,
+      "unit_price": 540.0,
+      "line_total": 1620.0
+    },
+    {
+      "description": "Rusks, buttermilk 1kg",
+      "quantity": 12,
+      "unit_price": 89.5,
+      "line_total": 1074.0
+    },
+    {
+      "description": "Delivery fee",
+      "quantity": 1,
+      "unit_price": 150.0,
+      "line_total": 150.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "Amounts written 'R 1 234,56'."
+}

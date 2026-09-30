@@ -1,0 +1,33 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Sipho's Garden Services",
+    "supplier_vat_number": null,
+    "invoice_number": "SGS-044",
+    "invoice_date": "2026-09-19",
+    "due_date": "2026-09-30",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 2100.0,
+    "vat_amount": null,
+    "total_amount": 2100.0
+  },
+  "line_items": [
+    {
+      "description": "Garden maintenance, September",
+      "quantity": 1,
+      "unit_price": 1800.0,
+      "line_total": 1800.0
+    },
+    {
+      "description": "Refuse removal",
+      "quantity": 2,
+      "unit_price": 150.0,
+      "line_total": 300.0
+    }
+  ],
+  "expected_flags": [
+    "vat_amount"
+  ],
+  "allowed_flags": [],
+  "notes": "Not VAT-registered: no VAT line printed, so vat_amount is empty and flagged as missing (a person decides). The absent VAT number should ideally NOT be flagged."
+}

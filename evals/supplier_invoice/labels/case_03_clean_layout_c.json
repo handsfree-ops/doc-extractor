@@ -1,0 +1,43 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Garden Route Catering CC",
+    "supplier_vat_number": "4345678901",
+    "invoice_number": "GRC/2026/315",
+    "invoice_date": "2026-09-18",
+    "due_date": "2026-10-02",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 3690.0,
+    "vat_amount": 553.5,
+    "total_amount": 4243.5
+  },
+  "line_items": [
+    {
+      "description": "Platters, finger food (serves 20)",
+      "quantity": 3,
+      "unit_price": 780.0,
+      "line_total": 2340.0
+    },
+    {
+      "description": "Coffee and tea station",
+      "quantity": 1,
+      "unit_price": 450.0,
+      "line_total": 450.0
+    },
+    {
+      "description": "Waitron, per hour",
+      "quantity": 6,
+      "unit_price": 120.0,
+      "line_total": 720.0
+    },
+    {
+      "description": "Delivery",
+      "quantity": 1,
+      "unit_price": 180.0,
+      "line_total": 180.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "Serif font, centred header, ISO dates."
+}

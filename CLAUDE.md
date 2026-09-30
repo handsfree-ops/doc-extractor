@@ -25,6 +25,13 @@ The owner is a beginner programmer. When making changes:
   anything in `output/`, `inbox/` or real client documents. Never print API keys.
 - Secrets only come from `.env` (never hard-coded, never in YAML).
 
+## Standing rule: evaluate prompt changes
+Any change to prompts or YAML instructions (including `schema.py`'s system prompt)
+→ run `python -m extractor.eval --client demo_client --models <current model>` and
+compare with the last committed report in `evals/reports/` before committing.
+Report results as "N missed errors on the 25-case synthetic eval set (date, model)",
+never as a general guarantee.
+
 ## Layout
 - `src/extractor/config.py`: loads and validates YAML config
 - `src/extractor/schema.py`: builds the JSON schema + prompt from a document type
@@ -36,6 +43,8 @@ The owner is a beginner programmer. When making changes:
 - `src/extractor/spreadsheet.py`: rebuilds the client's Excel workbook from the saved JSON results
 - `src/extractor/batch.py`: `--folder` mode: process an inbox, sort into processed/ and failed/, retention
 - `configs/models.yaml`: model prices, used only for the run's cost estimate
+- `src/extractor/review_map.py`: which fields a review flag concerns (shared by workbook and eval)
+- `src/extractor/eval.py`: accuracy evaluation on `evals/<document_type>/` (fictional set + labels)
 - `src/extractor/cli.py`: `python -m extractor.cli <files> --client <id>`
 - `tests/`: run offline with a fake Claude client (no API cost)
 
@@ -44,6 +53,8 @@ The owner is a beginner programmer. When making changes:
 - Run a whole inbox: `python -m extractor.cli --folder inbox/demo_client --client demo_client`
   (add `--debug` while developing, so unexpected errors crash with a full stack trace)
 - Make a fictional test inbox: `python scripts/make_test_inbox.py`
+- Evaluate accuracy (costs ~US$0.45 per model): `python -m extractor.eval --client demo_client --models claude-sonnet-5`
+  (subset: `--cases 1,6,8`; rebuild the eval set: `python scripts/make_eval_set.py`)
 - Test: `pytest`
 - Make a sample invoice: `python scripts/make_sample_invoice.py`
 - Rebuild the Excel workbook (free, no Claude calls): `python -m extractor.spreadsheet --client demo_client`

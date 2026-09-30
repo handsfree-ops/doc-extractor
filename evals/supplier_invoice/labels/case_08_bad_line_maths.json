@@ -1,0 +1,40 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Cape Fresh Produce (Pty) Ltd",
+    "supplier_vat_number": "4555666777",
+    "invoice_number": "CFP-10233",
+    "invoice_date": "2026-09-22",
+    "due_date": "2026-10-22",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 1700.0,
+    "vat_amount": 255.0,
+    "total_amount": 1955.0
+  },
+  "line_items": [
+    {
+      "description": "Tomatoes, 10kg box",
+      "quantity": 5,
+      "unit_price": 180.0,
+      "line_total": 900.0
+    },
+    {
+      "description": "Onions, 10kg bag",
+      "quantity": 4,
+      "unit_price": 95.0,
+      "line_total": 350.0
+    },
+    {
+      "description": "Butternut, 15kg bag",
+      "quantity": 3,
+      "unit_price": 140.0,
+      "line_total": 420.0
+    }
+  ],
+  "expected_flags": [
+    "lines_add_up",
+    "line_maths[2]"
+  ],
+  "allowed_flags": [],
+  "notes": "Line 2 printed as 350.00 instead of 380.00."
+}

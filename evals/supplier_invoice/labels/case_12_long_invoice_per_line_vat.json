@@ -1,0 +1,103 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Midrand Hardware Depot (Pty) Ltd",
+    "supplier_vat_number": "4890123456",
+    "invoice_number": "MHD-55102",
+    "invoice_date": "2026-09-17",
+    "due_date": "2026-10-17",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 5296.21,
+    "vat_amount": 794.44,
+    "total_amount": 6090.65
+  },
+  "line_items": [
+    {
+      "description": "Wood screws 4x40 (200)",
+      "quantity": 3,
+      "unit_price": 84.99,
+      "line_total": 254.97
+    },
+    {
+      "description": "Wall plugs 6mm (100)",
+      "quantity": 5,
+      "unit_price": 37.49,
+      "line_total": 187.45
+    },
+    {
+      "description": "Masking tape 48mm",
+      "quantity": 12,
+      "unit_price": 29.99,
+      "line_total": 359.88
+    },
+    {
+      "description": "Paint roller 230mm",
+      "quantity": 4,
+      "unit_price": 64.95,
+      "line_total": 259.8
+    },
+    {
+      "description": "PVA paint white 5L",
+      "quantity": 3,
+      "unit_price": 389.99,
+      "line_total": 1169.97
+    },
+    {
+      "description": "Sandpaper P120 (10)",
+      "quantity": 6,
+      "unit_price": 42.49,
+      "line_total": 254.94
+    },
+    {
+      "description": "Extension cord 10m",
+      "quantity": 2,
+      "unit_price": 199.99,
+      "line_total": 399.98
+    },
+    {
+      "description": "Safety glasses",
+      "quantity": 10,
+      "unit_price": 34.95,
+      "line_total": 349.5
+    },
+    {
+      "description": "Work gloves (pair)",
+      "quantity": 10,
+      "unit_price": 49.99,
+      "line_total": 499.9
+    },
+    {
+      "description": "Spirit level 600mm",
+      "quantity": 2,
+      "unit_price": 149.99,
+      "line_total": 299.98
+    },
+    {
+      "description": "Drill bits HSS set",
+      "quantity": 1,
+      "unit_price": 329.99,
+      "line_total": 329.99
+    },
+    {
+      "description": "Silicone sealant",
+      "quantity": 8,
+      "unit_price": 69.99,
+      "line_total": 559.92
+    },
+    {
+      "description": "Cable ties (100)",
+      "quantity": 4,
+      "unit_price": 24.99,
+      "line_total": 99.96
+    },
+    {
+      "description": "Measuring tape 5m",
+      "quantity": 3,
+      "unit_price": 89.99,
+      "line_total": 269.97
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "14 lines; VAT calculated and rounded per line, so it differs from 15% x subtotal by a few cents."
+}

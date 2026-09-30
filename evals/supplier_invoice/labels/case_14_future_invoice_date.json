@@ -1,0 +1,33 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Knysna Timber Traders CC",
+    "supplier_vat_number": "4012345678",
+    "invoice_number": "KTT-7765",
+    "invoice_date": "2026-10-20",
+    "due_date": "2026-11-19",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 2270.0,
+    "vat_amount": 340.5,
+    "total_amount": 2610.5
+  },
+  "line_items": [
+    {
+      "description": "Pine planks 38x114 (3m)",
+      "quantity": 20,
+      "unit_price": 89.0,
+      "line_total": 1780.0
+    },
+    {
+      "description": "Deck screws (500)",
+      "quantity": 2,
+      "unit_price": 245.0,
+      "line_total": 490.0
+    }
+  ],
+  "expected_flags": [
+    "invoice_date_plausible"
+  ],
+  "allowed_flags": [],
+  "notes": "Invoice dated after the eval's 'today' (2026-09-30)."
+}

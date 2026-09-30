@@ -1,0 +1,39 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Karoo Office Supplies (Pty) Ltd",
+    "supplier_vat_number": "4123456789",
+    "invoice_number": "INV-2026-0147",
+    "invoice_date": "2026-09-15",
+    "due_date": "2026-10-15",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 6955.0,
+    "vat_amount": 1043.25,
+    "total_amount": 7998.25
+  },
+  "line_items": [
+    {
+      "description": "A4 copy paper, 80gsm (box of 5 reams)",
+      "quantity": 4,
+      "unit_price": 289.0,
+      "line_total": 1156.0
+    },
+    {
+      "description": "Toner cartridge, black",
+      "quantity": 2,
+      "unit_price": 1150.0,
+      "line_total": 2300.0
+    },
+    {
+      "description": "Ergonomic office chair",
+      "quantity": 1,
+      "unit_price": 3499.0,
+      "line_total": 3499.0
+    }
+  ],
+  "expected_flags": [
+    "not_a_duplicate"
+  ],
+  "allowed_flags": [],
+  "notes": "A photo of case 1: same invoice, different file."
+}

@@ -1,0 +1,45 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Winelands Wholesale Foods (Pty) Ltd",
+    "supplier_vat_number": "4789012345",
+    "invoice_number": "WWF-8812",
+    "invoice_date": "2026-09-16",
+    "due_date": "2026-10-16",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 3220.0,
+    "vat_amount": 250.5,
+    "total_amount": 3470.5
+  },
+  "line_items": [
+    {
+      "description": "Brown bread (zero-rated)",
+      "quantity": 40,
+      "unit_price": 16.5,
+      "line_total": 660.0
+    },
+    {
+      "description": "Maize meal 10kg (zero-rated)",
+      "quantity": 10,
+      "unit_price": 89.0,
+      "line_total": 890.0
+    },
+    {
+      "description": "Dishwashing liquid 5L",
+      "quantity": 6,
+      "unit_price": 115.0,
+      "line_total": 690.0
+    },
+    {
+      "description": "Paper towels (case)",
+      "quantity": 4,
+      "unit_price": 245.0,
+      "line_total": 980.0
+    }
+  ],
+  "expected_flags": [
+    "vat_rate_matches"
+  ],
+  "allowed_flags": [],
+  "notes": "Mixed zero-rated and standard-rated items: VAT below 15% of subtotal."
+}

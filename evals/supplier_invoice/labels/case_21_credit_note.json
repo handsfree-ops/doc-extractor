@@ -1,0 +1,10 @@
+{
+  "document_matches_type": false,
+  "fields": {},
+  "line_items": [],
+  "expected_flags": [
+    "document"
+  ],
+  "allowed_flags": [],
+  "notes": "A credit note (negative amounts): must not be treated as an invoice to pay."
+}

@@ -6,6 +6,10 @@ output/
 inbox/
 client_documents/
 
+# Eval run outputs (the per-document JSON of each eval run). The eval SET
+# (fictional documents + labels) and the REPORTS in evals/reports/ are committed.
+evals/runs/
+
 # Python
 .venv/
 __pycache__/

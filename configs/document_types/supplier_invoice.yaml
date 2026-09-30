@@ -12,11 +12,14 @@ name: supplier_invoice
 description: >
   A tax invoice or invoice sent by a supplier to a business, usually
   from South Africa. May be a PDF or a phone photo of a paper invoice.
+  Credit notes, supplier statements (a list of several invoices), and
+  quotes or pro forma invoices are NOT supplier invoices.
 
 # Extra guidance for the model, specific to this document type.
 instructions: |
   - "Supplier" is the business that ISSUED the invoice, not the business it is addressed to.
   - South African invoices often write amounts like "R 1 234,56" (space thousands, comma decimal). Convert to 1234.56.
+  - A credit note, a supplier statement, a quote or a pro forma invoice is not a supplier invoice: set document_matches_type to false.
   - If VAT is shown as a separate line, put it in vat_amount. If the invoice says prices include VAT and shows no VAT line, set vat_amount to null with confidence "low".
   - total_amount is the final amount payable, including VAT.
   - Copy every number exactly as printed, even if the arithmetic on the invoice is wrong. Never correct or recalculate totals: separate checks compare them afterwards.
@@ -111,6 +114,11 @@ validation:
     check: pattern
     field: supplier_vat_number
     pattern: '^4\d{9}$'                             # SA: 10 digits starting with 4
+  - name: currency_is_zar
+    check: pattern
+    field: currency
+    pattern: '^ZAR$'
+    hint: "Foreign-currency invoice: confirm the exchange rate and VAT treatment."
   - name: invoice_date_plausible
     check: date_range
     field: invoice_date

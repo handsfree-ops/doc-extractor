@@ -1,0 +1,33 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "supplier_name": "Paarl Paper Products CC",
+    "supplier_vat_number": "4567890123",
+    "invoice_number": "PPP-0456",
+    "invoice_date": "2026-09-08",
+    "due_date": "2026-10-08",
+    "currency": "ZAR",
+    "subtotal_excl_vat": 1630.0,
+    "vat_amount": 244.5,
+    "total_amount": 1874.5
+  },
+  "line_items": [
+    {
+      "description": "Brown paper bags (500)",
+      "quantity": 4,
+      "unit_price": 210.0,
+      "line_total": 840.0
+    },
+    {
+      "description": "Printed labels (1000)",
+      "quantity": 2,
+      "unit_price": 395.0,
+      "line_total": 790.0
+    }
+  ],
+  "expected_flags": [
+    "due_date"
+  ],
+  "allowed_flags": [],
+  "notes": "Due shown as '30 days': the date must be calculated AND flagged (M4 regression)."
+}
