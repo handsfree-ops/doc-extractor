@@ -1,0 +1,3287 @@
+{
+  "run_id": "rescore-20260930-115240",
+  "run_date": "2026-09-30",
+  "as_of": "2026-09-30",
+  "rescored_from": [
+    "20260930-113404",
+    "20260930-114423"
+  ],
+  "eval_set": "evals\\supplier_invoice",
+  "cases": 25,
+  "case_filter": "all",
+  "synthetic_note": "These results come from a synthetic eval set of fictional documents. Real documents are messier, so real-world accuracy will be lower. For a client, the real proof is an acceptance test on their own documents.",
+  "models": [
+    {
+      "model": "claude-sonnet-5",
+      "headline": "0 missed error(s) on the 25-case synthetic eval set (2026-09-30, claude-sonnet-5)",
+      "cases": 25,
+      "failed_cases": [],
+      "fields_correct": 189,
+      "fields_total": 189,
+      "per_field": {
+        "supplier_name": {
+          "correct": 21,
+          "total": 21
+        },
+        "supplier_vat_number": {
+          "correct": 21,
+          "total": 21
+        },
+        "invoice_number": {
+          "correct": 21,
+          "total": 21
+        },
+        "invoice_date": {
+          "correct": 21,
+          "total": 21
+        },
+        "due_date": {
+          "correct": 21,
+          "total": 21
+        },
+        "currency": {
+          "correct": 21,
+          "total": 21
+        },
+        "subtotal_excl_vat": {
+          "correct": 21,
+          "total": 21
+        },
+        "vat_amount": {
+          "correct": 21,
+          "total": 21
+        },
+        "total_amount": {
+          "correct": 21,
+          "total": 21
+        }
+      },
+      "missed_errors": [],
+      "caught_errors": 0,
+      "needless_flags": [
+        [
+          "case_25_foreign_currency_usd",
+          "supplier_vat_number"
+        ]
+      ],
+      "expected_flags_raised": 16,
+      "expected_flags_total": 16,
+      "expected_flags_missing": [],
+      "unexpected_flags": [
+        [
+          "case_25_foreign_currency_usd",
+          "supplier_vat_number"
+        ]
+      ],
+      "not_invoice_rejected": 4,
+      "not_invoice_total": 4,
+      "line_cells_correct": 380,
+      "line_cells_total": 380,
+      "line_count_wrong": [],
+      "review_mismatches": [],
+      "answer_shape_problems": [],
+      "tokens_in": 141433,
+      "tokens_out": 17731,
+      "cost_usd": 0.460176,
+      "cost_per_doc_usd": 0.01840704,
+      "avg_seconds": 5.7620000000000005,
+      "case_scores": [
+        {
+          "case": "case_01_clean",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5337,
+          "output_tokens": 697,
+          "seconds": 5.88
+        },
+        {
+          "case": "case_02_clean_layout_b",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5323,
+          "output_tokens": 686,
+          "seconds": 5.56
+        },
+        {
+          "case": "case_03_clean_layout_c",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 16,
+          "line_cells_correct": 16,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5325,
+          "output_tokens": 723,
+          "seconds": 5.75
+        },
+        {
+          "case": "case_04_sa_number_format",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5326,
+          "output_tokens": 638,
+          "seconds": 5.78
+        },
+        {
+          "case": "case_05_faded_vat_number",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5296,
+          "output_tokens": 627,
+          "seconds": 5.09
+        },
+        {
+          "case": "case_06_payment_terms_due_date",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "due_date"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5278,
+          "output_tokens": 639,
+          "seconds": 4.97
+        },
+        {
+          "case": "case_07_vat_inclusive_lines",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5326,
+          "output_tokens": 677,
+          "seconds": 5.43
+        },
+        {
+          "case": "case_08_bad_line_maths",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "line_maths[2]",
+            "lines_add_up"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5316,
+          "output_tokens": 639,
+          "seconds": 4.99
+        },
+        {
+          "case": "case_09_total_wrong",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "total_adds_up"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5289,
+          "output_tokens": 623,
+          "seconds": 5.1
+        },
+        {
+          "case": "case_10_zero_rated_items",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "vat_rate_matches"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 16,
+          "line_cells_correct": 16,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5346,
+          "output_tokens": 746,
+          "seconds": 5.7
+        },
+        {
+          "case": "case_11_no_vat_number_small_supplier",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "vat_amount"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5252,
+          "output_tokens": 615,
+          "seconds": 4.82
+        },
+        {
+          "case": "case_12_long_invoice_per_line_vat",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 56,
+          "line_cells_correct": 56,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5559,
+          "output_tokens": 1278,
+          "seconds": 9.07
+        },
+        {
+          "case": "case_13_line_discounts",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "line_maths[1]",
+            "line_maths[3]"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5330,
+          "output_tokens": 682,
+          "seconds": 5.49
+        },
+        {
+          "case": "case_14_future_invoice_date",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "invoice_date_plausible"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5287,
+          "output_tokens": 620,
+          "seconds": 5.2
+        },
+        {
+          "case": "case_15_photo_skew_shadow",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 7234,
+          "output_tokens": 692,
+          "seconds": 5.42
+        },
+        {
+          "case": "case_16_photo_blurry_low_res",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 4510,
+          "output_tokens": 639,
+          "seconds": 5.18
+        },
+        {
+          "case": "case_17_photo_sideways_gps",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 7090,
+          "output_tokens": 577,
+          "seconds": 4.71
+        },
+        {
+          "case": "case_18_two_pages",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 120,
+          "line_cells_correct": 120,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 7419,
+          "output_tokens": 2008,
+          "seconds": 12.92
+        },
+        {
+          "case": "case_19_not_an_invoice_letter",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5085,
+          "output_tokens": 414,
+          "seconds": 3.96
+        },
+        {
+          "case": "case_20_duplicate_photo_of_case_01",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "not_a_duplicate"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 7234,
+          "output_tokens": 697,
+          "seconds": 6.21
+        },
+        {
+          "case": "case_21_credit_note",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5282,
+          "output_tokens": 458,
+          "seconds": 4.94
+        },
+        {
+          "case": "case_22_supplier_statement",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5212,
+          "output_tokens": 500,
+          "seconds": 4.5
+        },
+        {
+          "case": "case_23_quote",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5284,
+          "output_tokens": 619,
+          "seconds": 5.88
+        },
+        {
+          "case": "case_24_handwritten_photo",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 7234,
+          "output_tokens": 606,
+          "seconds": 5.48
+        },
+        {
+          "case": "case_25_foreign_currency_usd",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [
+            "supplier_vat_number"
+          ],
+          "expected_flags": [
+            "currency_is_zar",
+            "vat_amount"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [
+            "supplier_vat_number"
+          ],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5259,
+          "output_tokens": 631,
+          "seconds": 6.02
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "headline": "0 missed error(s) on the 25-case synthetic eval set (2026-09-30, claude-sonnet-5-5)",
+      "cases": 25,
+      "failed_cases": [],
+      "fields_correct": 189,
+      "fields_total": 189,
+      "per_field": {
+        "supplier_name": {
+          "correct": 21,
+          "total": 21
+        },
+        "supplier_vat_number": {
+          "correct": 21,
+          "total": 21
+        },
+        "invoice_number": {
+          "correct": 21,
+          "total": 21
+        },
+        "invoice_date": {
+          "correct": 21,
+          "total": 21
+        },
+        "due_date": {
+          "correct": 21,
+          "total": 21
+        },
+        "currency": {
+          "correct": 21,
+          "total": 21
+        },
+        "subtotal_excl_vat": {
+          "correct": 21,
+          "total": 21
+        },
+        "vat_amount": {
+          "correct": 21,
+          "total": 21
+        },
+        "total_amount": {
+          "correct": 21,
+          "total": 21
+        }
+      },
+      "missed_errors": [],
+      "caught_errors": 0,
+      "needless_flags": [],
+      "expected_flags_raised": 16,
+      "expected_flags_total": 16,
+      "expected_flags_missing": [],
+      "unexpected_flags": [],
+      "not_invoice_rejected": 4,
+      "not_invoice_total": 4,
+      "line_cells_correct": 380,
+      "line_cells_total": 380,
+      "line_count_wrong": [],
+      "review_mismatches": [
+        "case_04_sa_number_format",
+        "case_05_faded_vat_number",
+        "case_16_photo_blurry_low_res"
+      ],
+      "answer_shape_problems": [],
+      "tokens_in": 139808,
+      "tokens_out": 17474,
+      "cost_usd": 0.454356,
+      "cost_per_doc_usd": 0.018174239999999998,
+      "avg_seconds": 5.034,
+      "case_scores": [
+        {
+          "case": "case_01_clean",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5272,
+          "output_tokens": 669,
+          "seconds": 4.9
+        },
+        {
+          "case": "case_02_clean_layout_b",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5258,
+          "output_tokens": 635,
+          "seconds": 5.19
+        },
+        {
+          "case": "case_03_clean_layout_c",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 16,
+          "line_cells_correct": 16,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5260,
+          "output_tokens": 665,
+          "seconds": 4.7
+        },
+        {
+          "case": "case_04_sa_number_format",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5261,
+          "output_tokens": 980,
+          "seconds": 6.62
+        },
+        {
+          "case": "case_05_faded_vat_number",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5231,
+          "output_tokens": 624,
+          "seconds": 6.31
+        },
+        {
+          "case": "case_06_payment_terms_due_date",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "due_date"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5213,
+          "output_tokens": 623,
+          "seconds": 4.17
+        },
+        {
+          "case": "case_07_vat_inclusive_lines",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5261,
+          "output_tokens": 626,
+          "seconds": 4.78
+        },
+        {
+          "case": "case_08_bad_line_maths",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "line_maths[2]",
+            "lines_add_up"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5251,
+          "output_tokens": 654,
+          "seconds": 4.5
+        },
+        {
+          "case": "case_09_total_wrong",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "total_adds_up"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5224,
+          "output_tokens": 595,
+          "seconds": 4.3
+        },
+        {
+          "case": "case_10_zero_rated_items",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "vat_rate_matches"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 16,
+          "line_cells_correct": 16,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5281,
+          "output_tokens": 688,
+          "seconds": 4.95
+        },
+        {
+          "case": "case_11_no_vat_number_small_supplier",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "vat_amount"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5187,
+          "output_tokens": 560,
+          "seconds": 4.26
+        },
+        {
+          "case": "case_12_long_invoice_per_line_vat",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 56,
+          "line_cells_correct": 56,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 5494,
+          "output_tokens": 1179,
+          "seconds": 6.75
+        },
+        {
+          "case": "case_13_line_discounts",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "line_maths[1]",
+            "line_maths[3]"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5265,
+          "output_tokens": 632,
+          "seconds": 5.3
+        },
+        {
+          "case": "case_14_future_invoice_date",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "invoice_date_plausible"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5222,
+          "output_tokens": 574,
+          "seconds": 3.98
+        },
+        {
+          "case": "case_15_photo_skew_shadow",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 7169,
+          "output_tokens": 659,
+          "seconds": 4.72
+        },
+        {
+          "case": "case_16_photo_blurry_low_res",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4445,
+          "output_tokens": 676,
+          "seconds": 4.77
+        },
+        {
+          "case": "case_17_photo_sideways_gps",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 7025,
+          "output_tokens": 594,
+          "seconds": 4.83
+        },
+        {
+          "case": "case_18_two_pages",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 120,
+          "line_cells_correct": 120,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 7354,
+          "output_tokens": 1865,
+          "seconds": 9.45
+        },
+        {
+          "case": "case_19_not_an_invoice_letter",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5020,
+          "output_tokens": 454,
+          "seconds": 4.04
+        },
+        {
+          "case": "case_20_duplicate_photo_of_case_01",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "not_a_duplicate"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 7169,
+          "output_tokens": 669,
+          "seconds": 5.73
+        },
+        {
+          "case": "case_21_credit_note",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5217,
+          "output_tokens": 539,
+          "seconds": 4.32
+        },
+        {
+          "case": "case_22_supplier_statement",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5147,
+          "output_tokens": 560,
+          "seconds": 3.94
+        },
+        {
+          "case": "case_23_quote",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5219,
+          "output_tokens": 591,
+          "seconds": 4.64
+        },
+        {
+          "case": "case_24_handwritten_photo",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 7169,
+          "output_tokens": 578,
+          "seconds": 4.63
+        },
+        {
+          "case": "case_25_foreign_currency_usd",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "currency_is_zar",
+            "vat_amount"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 5194,
+          "output_tokens": 585,
+          "seconds": 4.07
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-4-5-20251001",
+      "headline": "1 missed error(s) on the 25-case synthetic eval set (2026-09-30, claude-haiku-4-5-20251001)",
+      "cases": 25,
+      "failed_cases": [],
+      "fields_correct": 141,
+      "fields_total": 189,
+      "per_field": {
+        "supplier_name": {
+          "correct": 14,
+          "total": 21
+        },
+        "supplier_vat_number": {
+          "correct": 13,
+          "total": 21
+        },
+        "invoice_number": {
+          "correct": 14,
+          "total": 21
+        },
+        "invoice_date": {
+          "correct": 14,
+          "total": 21
+        },
+        "due_date": {
+          "correct": 14,
+          "total": 21
+        },
+        "currency": {
+          "correct": 18,
+          "total": 21
+        },
+        "subtotal_excl_vat": {
+          "correct": 18,
+          "total": 21
+        },
+        "vat_amount": {
+          "correct": 18,
+          "total": 21
+        },
+        "total_amount": {
+          "correct": 18,
+          "total": 21
+        }
+      },
+      "missed_errors": [
+        {
+          "field": "supplier_vat_number",
+          "got": "4468024600",
+          "want": "4468024680",
+          "case": "case_24_handwritten_photo"
+        }
+      ],
+      "caught_errors": 47,
+      "needless_flags": [],
+      "expected_flags_raised": 15,
+      "expected_flags_total": 16,
+      "expected_flags_missing": [
+        [
+          "case_14_future_invoice_date",
+          "invoice_date_plausible"
+        ]
+      ],
+      "unexpected_flags": [
+        [
+          "case_07_vat_inclusive_lines",
+          "due_date"
+        ],
+        [
+          "case_07_vat_inclusive_lines",
+          "invoice_date"
+        ],
+        [
+          "case_07_vat_inclusive_lines",
+          "invoice_number"
+        ],
+        [
+          "case_07_vat_inclusive_lines",
+          "supplier_name"
+        ],
+        [
+          "case_07_vat_inclusive_lines",
+          "supplier_vat_number"
+        ],
+        [
+          "case_08_bad_line_maths",
+          "due_date"
+        ],
+        [
+          "case_08_bad_line_maths",
+          "invoice_date"
+        ],
+        [
+          "case_08_bad_line_maths",
+          "invoice_number"
+        ],
+        [
+          "case_08_bad_line_maths",
+          "supplier_name"
+        ],
+        [
+          "case_08_bad_line_maths",
+          "supplier_vat_number"
+        ],
+        [
+          "case_13_line_discounts",
+          "due_date"
+        ],
+        [
+          "case_13_line_discounts",
+          "invoice_date"
+        ],
+        [
+          "case_13_line_discounts",
+          "invoice_number"
+        ],
+        [
+          "case_13_line_discounts",
+          "supplier_name"
+        ],
+        [
+          "case_13_line_discounts",
+          "supplier_vat_number"
+        ],
+        [
+          "case_14_future_invoice_date",
+          "currency"
+        ],
+        [
+          "case_14_future_invoice_date",
+          "due_date"
+        ],
+        [
+          "case_14_future_invoice_date",
+          "invoice_date"
+        ],
+        [
+          "case_14_future_invoice_date",
+          "invoice_number"
+        ],
+        [
+          "case_14_future_invoice_date",
+          "subtotal_excl_vat"
+        ],
+        [
+          "case_14_future_invoice_date",
+          "supplier_name"
+        ],
+        [
+          "case_14_future_invoice_date",
+          "supplier_vat_number"
+        ],
+        [
+          "case_14_future_invoice_date",
+          "total_amount"
+        ],
+        [
+          "case_14_future_invoice_date",
+          "vat_amount"
+        ],
+        [
+          "case_15_photo_skew_shadow",
+          "due_date"
+        ],
+        [
+          "case_15_photo_skew_shadow",
+          "invoice_date"
+        ],
+        [
+          "case_15_photo_skew_shadow",
+          "invoice_number"
+        ],
+        [
+          "case_15_photo_skew_shadow",
+          "supplier_name"
+        ],
+        [
+          "case_15_photo_skew_shadow",
+          "supplier_vat_number"
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          "currency"
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          "due_date"
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          "invoice_date"
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          "invoice_number"
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          "subtotal_excl_vat"
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          "supplier_name"
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          "supplier_vat_number"
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          "total_amount"
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          "vat_amount"
+        ],
+        [
+          "case_18_two_pages",
+          "currency"
+        ],
+        [
+          "case_18_two_pages",
+          "due_date"
+        ],
+        [
+          "case_18_two_pages",
+          "invoice_date"
+        ],
+        [
+          "case_18_two_pages",
+          "invoice_number"
+        ],
+        [
+          "case_18_two_pages",
+          "subtotal_excl_vat"
+        ],
+        [
+          "case_18_two_pages",
+          "supplier_name"
+        ],
+        [
+          "case_18_two_pages",
+          "supplier_vat_number"
+        ],
+        [
+          "case_18_two_pages",
+          "total_amount"
+        ],
+        [
+          "case_18_two_pages",
+          "vat_amount"
+        ]
+      ],
+      "not_invoice_rejected": 4,
+      "not_invoice_total": 4,
+      "line_cells_correct": 380,
+      "line_cells_total": 380,
+      "line_count_wrong": [],
+      "review_mismatches": [
+        "case_24_handwritten_photo"
+      ],
+      "answer_shape_problems": [
+        [
+          "case_07_vat_inclusive_lines",
+          5
+        ],
+        [
+          "case_08_bad_line_maths",
+          5
+        ],
+        [
+          "case_13_line_discounts",
+          5
+        ],
+        [
+          "case_14_future_invoice_date",
+          9
+        ],
+        [
+          "case_15_photo_skew_shadow",
+          5
+        ],
+        [
+          "case_17_photo_sideways_gps",
+          9
+        ],
+        [
+          "case_18_two_pages",
+          9
+        ]
+      ],
+      "tokens_in": 116019,
+      "tokens_out": 14652,
+      "cost_usd": 0.189279,
+      "cost_per_doc_usd": 0.00757116,
+      "avg_seconds": 4.5676,
+      "case_scores": [
+        {
+          "case": "case_01_clean",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 4660,
+          "output_tokens": 608,
+          "seconds": 5.24
+        },
+        {
+          "case": "case_02_clean_layout_b",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 4644,
+          "output_tokens": 595,
+          "seconds": 4.65
+        },
+        {
+          "case": "case_03_clean_layout_c",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 16,
+          "line_cells_correct": 16,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 4648,
+          "output_tokens": 687,
+          "seconds": 5.0
+        },
+        {
+          "case": "case_04_sa_number_format",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 4650,
+          "output_tokens": 593,
+          "seconds": 4.63
+        },
+        {
+          "case": "case_05_faded_vat_number",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 4620,
+          "output_tokens": 532,
+          "seconds": 4.18
+        },
+        {
+          "case": "case_06_payment_terms_due_date",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "due_date"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4605,
+          "output_tokens": 542,
+          "seconds": 4.74
+        },
+        {
+          "case": "case_07_vat_inclusive_lines",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 4,
+          "per_field": {
+            "supplier_name": false,
+            "supplier_vat_number": false,
+            "invoice_number": false,
+            "invoice_date": false,
+            "due_date": false,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [
+            {
+              "field": "supplier_name",
+              "got": null,
+              "want": "Overberg Farm Supplies (Pty) Ltd"
+            },
+            {
+              "field": "supplier_vat_number",
+              "got": null,
+              "want": "4678901234"
+            },
+            {
+              "field": "invoice_number",
+              "got": null,
+              "want": "OFS-11820"
+            },
+            {
+              "field": "invoice_date",
+              "got": null,
+              "want": "2026-09-14"
+            },
+            {
+              "field": "due_date",
+              "got": null,
+              "want": "2026-10-14"
+            }
+          ],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [
+            "due_date",
+            "invoice_date",
+            "invoice_number",
+            "supplier_name",
+            "supplier_vat_number"
+          ],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 5,
+          "input_tokens": 4644,
+          "output_tokens": 497,
+          "seconds": 4.09
+        },
+        {
+          "case": "case_08_bad_line_maths",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 4,
+          "per_field": {
+            "supplier_name": false,
+            "supplier_vat_number": false,
+            "invoice_number": false,
+            "invoice_date": false,
+            "due_date": false,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [
+            {
+              "field": "supplier_name",
+              "got": null,
+              "want": "Cape Fresh Produce (Pty) Ltd"
+            },
+            {
+              "field": "supplier_vat_number",
+              "got": null,
+              "want": "4555666777"
+            },
+            {
+              "field": "invoice_number",
+              "got": null,
+              "want": "CFP-10233"
+            },
+            {
+              "field": "invoice_date",
+              "got": null,
+              "want": "2026-09-22"
+            },
+            {
+              "field": "due_date",
+              "got": null,
+              "want": "2026-10-22"
+            }
+          ],
+          "needless": [],
+          "expected_flags": [
+            "line_maths[2]",
+            "lines_add_up"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [
+            "due_date",
+            "invoice_date",
+            "invoice_number",
+            "supplier_name",
+            "supplier_vat_number"
+          ],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 5,
+          "input_tokens": 4635,
+          "output_tokens": 523,
+          "seconds": 4.72
+        },
+        {
+          "case": "case_09_total_wrong",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "total_adds_up"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4614,
+          "output_tokens": 528,
+          "seconds": 4.08
+        },
+        {
+          "case": "case_10_zero_rated_items",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "vat_rate_matches"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 16,
+          "line_cells_correct": 16,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4660,
+          "output_tokens": 652,
+          "seconds": 5.08
+        },
+        {
+          "case": "case_11_no_vat_number_small_supplier",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "vat_amount"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4581,
+          "output_tokens": 510,
+          "seconds": 4.06
+        },
+        {
+          "case": "case_12_long_invoice_per_line_vat",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 56,
+          "line_cells_correct": 56,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 4851,
+          "output_tokens": 1044,
+          "seconds": 7.83
+        },
+        {
+          "case": "case_13_line_discounts",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 4,
+          "per_field": {
+            "supplier_name": false,
+            "supplier_vat_number": false,
+            "invoice_number": false,
+            "invoice_date": false,
+            "due_date": false,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [
+            {
+              "field": "supplier_name",
+              "got": null,
+              "want": "Tygerberg Tech Supplies (Pty) Ltd"
+            },
+            {
+              "field": "supplier_vat_number",
+              "got": null,
+              "want": "4901234567"
+            },
+            {
+              "field": "invoice_number",
+              "got": null,
+              "want": "TTS-3390"
+            },
+            {
+              "field": "invoice_date",
+              "got": null,
+              "want": "2026-09-11"
+            },
+            {
+              "field": "due_date",
+              "got": null,
+              "want": "2026-10-11"
+            }
+          ],
+          "needless": [],
+          "expected_flags": [
+            "line_maths[1]",
+            "line_maths[3]"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [
+            "due_date",
+            "invoice_date",
+            "invoice_number",
+            "supplier_name",
+            "supplier_vat_number"
+          ],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 5,
+          "input_tokens": 4647,
+          "output_tokens": 498,
+          "seconds": 5.88
+        },
+        {
+          "case": "case_14_future_invoice_date",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 0,
+          "per_field": {
+            "supplier_name": false,
+            "supplier_vat_number": false,
+            "invoice_number": false,
+            "invoice_date": false,
+            "due_date": false,
+            "currency": false,
+            "subtotal_excl_vat": false,
+            "vat_amount": false,
+            "total_amount": false
+          },
+          "missed": [],
+          "caught": [
+            {
+              "field": "supplier_name",
+              "got": null,
+              "want": "Knysna Timber Traders CC"
+            },
+            {
+              "field": "supplier_vat_number",
+              "got": null,
+              "want": "4012345678"
+            },
+            {
+              "field": "invoice_number",
+              "got": null,
+              "want": "KTT-7765"
+            },
+            {
+              "field": "invoice_date",
+              "got": null,
+              "want": "2026-10-20"
+            },
+            {
+              "field": "due_date",
+              "got": null,
+              "want": "2026-11-19"
+            },
+            {
+              "field": "currency",
+              "got": null,
+              "want": "ZAR"
+            },
+            {
+              "field": "subtotal_excl_vat",
+              "got": null,
+              "want": 2270.0
+            },
+            {
+              "field": "vat_amount",
+              "got": null,
+              "want": 340.5
+            },
+            {
+              "field": "total_amount",
+              "got": null,
+              "want": 2610.5
+            }
+          ],
+          "needless": [],
+          "expected_flags": [
+            "invoice_date_plausible"
+          ],
+          "expected_missing": [
+            "invoice_date_plausible"
+          ],
+          "unexpected_flags": [
+            "currency",
+            "due_date",
+            "invoice_date",
+            "invoice_number",
+            "subtotal_excl_vat",
+            "supplier_name",
+            "supplier_vat_number",
+            "total_amount",
+            "vat_amount"
+          ],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 9,
+          "input_tokens": 4619,
+          "output_tokens": 364,
+          "seconds": 3.29
+        },
+        {
+          "case": "case_15_photo_skew_shadow",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 4,
+          "per_field": {
+            "supplier_name": false,
+            "supplier_vat_number": false,
+            "invoice_number": false,
+            "invoice_date": false,
+            "due_date": false,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [
+            {
+              "field": "supplier_name",
+              "got": null,
+              "want": "Mzansi Electrical Supplies (Pty) Ltd"
+            },
+            {
+              "field": "supplier_vat_number",
+              "got": null,
+              "want": "4135792468"
+            },
+            {
+              "field": "invoice_number",
+              "got": null,
+              "want": "MES-2209"
+            },
+            {
+              "field": "invoice_date",
+              "got": null,
+              "want": "2026-09-20"
+            },
+            {
+              "field": "due_date",
+              "got": null,
+              "want": "2026-10-20"
+            }
+          ],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [
+            "due_date",
+            "invoice_date",
+            "invoice_number",
+            "supplier_name",
+            "supplier_vat_number"
+          ],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 5,
+          "input_tokens": 4379,
+          "output_tokens": 523,
+          "seconds": 3.95
+        },
+        {
+          "case": "case_16_photo_blurry_low_res",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": false,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 3907,
+          "output_tokens": 589,
+          "seconds": 4.45
+        },
+        {
+          "case": "case_17_photo_sideways_gps",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 0,
+          "per_field": {
+            "supplier_name": false,
+            "supplier_vat_number": false,
+            "invoice_number": false,
+            "invoice_date": false,
+            "due_date": false,
+            "currency": false,
+            "subtotal_excl_vat": false,
+            "vat_amount": false,
+            "total_amount": false
+          },
+          "missed": [],
+          "caught": [
+            {
+              "field": "supplier_name",
+              "got": null,
+              "want": "Highveld Hardware (Pty) Ltd"
+            },
+            {
+              "field": "supplier_vat_number",
+              "got": null,
+              "want": "4111222333"
+            },
+            {
+              "field": "invoice_number",
+              "got": null,
+              "want": "HH-5521"
+            },
+            {
+              "field": "invoice_date",
+              "got": null,
+              "want": "2026-09-18"
+            },
+            {
+              "field": "due_date",
+              "got": null,
+              "want": "2026-10-18"
+            },
+            {
+              "field": "currency",
+              "got": null,
+              "want": "ZAR"
+            },
+            {
+              "field": "subtotal_excl_vat",
+              "got": null,
+              "want": 2154.0
+            },
+            {
+              "field": "vat_amount",
+              "got": null,
+              "want": 323.1
+            },
+            {
+              "field": "total_amount",
+              "got": null,
+              "want": 2477.1
+            }
+          ],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [
+            "currency",
+            "due_date",
+            "invoice_date",
+            "invoice_number",
+            "subtotal_excl_vat",
+            "supplier_name",
+            "supplier_vat_number",
+            "total_amount",
+            "vat_amount"
+          ],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 9,
+          "input_tokens": 4366,
+          "output_tokens": 540,
+          "seconds": 4.14
+        },
+        {
+          "case": "case_18_two_pages",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 0,
+          "per_field": {
+            "supplier_name": false,
+            "supplier_vat_number": false,
+            "invoice_number": false,
+            "invoice_date": false,
+            "due_date": false,
+            "currency": false,
+            "subtotal_excl_vat": false,
+            "vat_amount": false,
+            "total_amount": false
+          },
+          "missed": [],
+          "caught": [
+            {
+              "field": "supplier_name",
+              "got": null,
+              "want": "Cape Builders Warehouse (Pty) Ltd"
+            },
+            {
+              "field": "supplier_vat_number",
+              "got": null,
+              "want": "4357911246"
+            },
+            {
+              "field": "invoice_number",
+              "got": null,
+              "want": "CBW-120045"
+            },
+            {
+              "field": "invoice_date",
+              "got": null,
+              "want": "2026-09-23"
+            },
+            {
+              "field": "due_date",
+              "got": null,
+              "want": "2026-10-23"
+            },
+            {
+              "field": "currency",
+              "got": null,
+              "want": "ZAR"
+            },
+            {
+              "field": "subtotal_excl_vat",
+              "got": null,
+              "want": 17825.0
+            },
+            {
+              "field": "vat_amount",
+              "got": null,
+              "want": 2673.75
+            },
+            {
+              "field": "total_amount",
+              "got": null,
+              "want": 20498.75
+            }
+          ],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [
+            "currency",
+            "due_date",
+            "invoice_date",
+            "invoice_number",
+            "subtotal_excl_vat",
+            "supplier_name",
+            "supplier_vat_number",
+            "total_amount",
+            "vat_amount"
+          ],
+          "line_cells_total": 120,
+          "line_cells_correct": 120,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 9,
+          "input_tokens": 6710,
+          "output_tokens": 1569,
+          "seconds": 8.89
+        },
+        {
+          "case": "case_19_not_an_invoice_letter",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4454,
+          "output_tokens": 360,
+          "seconds": 2.44
+        },
+        {
+          "case": "case_20_duplicate_photo_of_case_01",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "not_a_duplicate"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 12,
+          "line_cells_correct": 12,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4379,
+          "output_tokens": 608,
+          "seconds": 4.46
+        },
+        {
+          "case": "case_21_credit_note",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4604,
+          "output_tokens": 458,
+          "seconds": 3.98
+        },
+        {
+          "case": "case_22_supplier_statement",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4563,
+          "output_tokens": 375,
+          "seconds": 2.65
+        },
+        {
+          "case": "case_23_quote",
+          "failed": "",
+          "type_check_only": true,
+          "type_correct": true,
+          "fields_total": 0,
+          "fields_correct": 0,
+          "per_field": {},
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "document"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 0,
+          "line_cells_correct": 0,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4615,
+          "output_tokens": 496,
+          "seconds": 4.0
+        },
+        {
+          "case": "case_24_handwritten_photo",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 8,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": false,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [
+            {
+              "field": "supplier_vat_number",
+              "got": "4468024600",
+              "want": "4468024680"
+            }
+          ],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": false,
+          "answer_problems": 0,
+          "input_tokens": 4379,
+          "output_tokens": 483,
+          "seconds": 3.82
+        },
+        {
+          "case": "case_25_foreign_currency_usd",
+          "failed": "",
+          "type_check_only": false,
+          "type_correct": true,
+          "fields_total": 9,
+          "fields_correct": 9,
+          "per_field": {
+            "supplier_name": true,
+            "supplier_vat_number": true,
+            "invoice_number": true,
+            "invoice_date": true,
+            "due_date": true,
+            "currency": true,
+            "subtotal_excl_vat": true,
+            "vat_amount": true,
+            "total_amount": true
+          },
+          "missed": [],
+          "caught": [],
+          "needless": [],
+          "expected_flags": [
+            "currency_is_zar",
+            "vat_amount"
+          ],
+          "expected_missing": [],
+          "unexpected_flags": [],
+          "line_cells_total": 8,
+          "line_cells_correct": 8,
+          "line_count_ok": true,
+          "review_expected": true,
+          "review_actual": true,
+          "answer_problems": 0,
+          "input_tokens": 4585,
+          "output_tokens": 478,
+          "seconds": 3.94
+        }
+      ]
+    }
+  ]
+}

@@ -20,7 +20,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from .batch import BatchSummary, estimate_cost, run_folder
-from .config import load_client, load_model_prices
+from .config import load_client, load_model_info
 from .files import InputFileError
 from .llm import ExtractionError, FatalAPIError, TemporaryAPIError, make_client
 from .pipeline import process_document
@@ -56,7 +56,7 @@ def print_summary(result: dict) -> None:
 
 
 def print_batch_summary(s: BatchSummary, model: str) -> None:
-    prices = load_model_prices()
+    prices = load_model_info()
     cost = estimate_cost(model, s.input_tokens, s.output_tokens, prices)
     cost_text = f"~US${cost:.3f} (estimate)" if cost is not None else "cost unknown (model not in configs/models.yaml)"
     print("=" * 60)

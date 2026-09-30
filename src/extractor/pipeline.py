@@ -21,7 +21,7 @@ from typing import Any
 from .config import PROJECT_ROOT, ClientConfig, DocumentType, DuplicateCheck
 from .files import load_document
 from .llm import call_claude
-from .schema import build_system_prompt, build_tool
+from .schema import build_system_prompt, build_tool, normalise_answer
 from .tracing import Tracer
 from .validation import ReviewFlag, SeenInvoices, local_today, run_checks
 
@@ -100,14 +100,18 @@ def process_document(
                 metadata={"duration_s": llm.duration_s, "stop_reason": llm.stop_reason},
             )
 
-        flags = find_review_flags(doc_type, llm.data)
-        wrong_type = is_wrong_document_type(llm.data)
+        # Make sure the answer has the expected shape before anything reads it.
+        # A malformed field becomes "empty, low confidence" and gets flagged, not a crash.
+        data, answer_problems = normalise_answer(doc_type, llm.data)
+
+        flags = find_review_flags(doc_type, data)
+        wrong_type = is_wrong_document_type(data)
         if wrong_type:
             # Checks only make sense on the right kind of document.
             check_statuses = {c.name: f"skipped: not a {doc_type.name}" for c in doc_type.validation}
         else:
             check_flags, check_statuses = run_checks(
-                doc_type, llm.data, today=today, document_id=doc.document_id, seen=seen
+                doc_type, data, today=today, document_id=doc.document_id, seen=seen
             )
             flags += check_flags
         result = {
@@ -120,8 +124,9 @@ def process_document(
             "needs_review": bool(flags),
             "review_flags": [_flag_entry(f) for f in flags],
             "checks": check_statuses,  # audit trail: what was verified (local only, never traced)
-            "fields": {f.name: llm.data.get(f.name) for f in doc_type.fields},
-            "line_items": llm.data.get("line_items", []),
+            "fields": {f.name: data.get(f.name) for f in doc_type.fields},
+            "line_items": data.get("line_items", []),
+            "answer_problems": answer_problems,  # repairs to Claude's answer shape (field names only)
             "usage": {"input_tokens": llm.input_tokens, "output_tokens": llm.output_tokens, "seconds": llm.duration_s},
         }
 
@@ -131,6 +136,7 @@ def process_document(
                 "needs_review": result["needs_review"],
                 "flag_count": len(flags),
                 "flagged_fields": [f.field for f in flags],
+                "answer_problems": len(answer_problems),  # a count only
                 **({"fields": result["fields"]} if client.trace_content else {}),
             }
         )
@@ -140,7 +146,7 @@ def process_document(
         # Only remember the document once its result is safely saved
         # (and never a document of the wrong type: it isn't an invoice to match against).
         if seen is not None and not wrong_type:
-            seen.record(doc_type, llm.data, doc.document_id, today)
+            seen.record(doc_type, data, doc.document_id, today)
     return result
 
 

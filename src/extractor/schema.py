@@ -11,6 +11,8 @@ The confidence is what drives the human-review flag.
 
 from __future__ import annotations
 
+import json
+
 from .config import DocumentType, FieldSpec
 
 TOOL_NAME = "record_extraction"
@@ -75,6 +77,59 @@ def build_tool_schema(doc_type: DocumentType) -> dict:
     required.append("document_matches_type")
 
     return {"type": "object", "properties": properties, "required": required}
+
+
+def _maybe_json(value):
+    """Models sometimes send a nested object as TEXT containing JSON. Decode it if so."""
+    if isinstance(value, str) and value.strip()[:1] in ("{", "["):
+        try:
+            return json.loads(value)
+        except ValueError:
+            return value
+    return value
+
+
+def normalise_answer(doc_type: DocumentType, data: dict) -> tuple[dict, list[str]]:
+    """Make sure Claude's answer has the shape the rest of the code expects.
+
+    Returns (clean answer, problems). A field that can't be used becomes
+    "empty, low confidence, with a note", so it gets FLAGGED for review
+    instead of crashing the run. Problems name fields only, never values.
+    """
+    clean: dict = {}
+    problems: list[str] = []
+    for field in doc_type.fields:
+        raw = data.get(field.name)
+        item = _maybe_json(raw)
+        if item is not raw:
+            problems.append(f"{field.name}: came back as text, decoded")
+        if isinstance(item, dict) and "value" in item:
+            clean[field.name] = item
+        elif raw is None:
+            clean[field.name] = {"value": None, "confidence": "low", "note": ""}
+        else:
+            problems.append(f"{field.name}: unexpected format, ignored")
+            clean[field.name] = {"value": None, "confidence": "low",
+                                 "note": "The answer for this field came back in an unexpected format."}
+
+    if doc_type.line_items.enabled:
+        rows = _maybe_json(data.get("line_items"))
+        if rows is not data.get("line_items"):
+            problems.append("line_items: came back as text, decoded")
+        if not isinstance(rows, list):
+            if rows is not None:
+                problems.append("line_items: unexpected format, ignored")
+            rows = []
+        good_rows = [r for r in (_maybe_json(r) for r in rows) if isinstance(r, dict)]
+        if len(good_rows) != len(rows):
+            problems.append("line_items: some rows in an unexpected format, ignored")
+        clean["line_items"] = good_rows
+
+    matches = data.get("document_matches_type")
+    clean["document_matches_type"] = matches if isinstance(matches, bool) else True
+    if not isinstance(matches, bool):
+        problems.append("document_matches_type: missing or not true/false")
+    return clean, problems
 
 
 def build_tool(doc_type: DocumentType) -> dict:

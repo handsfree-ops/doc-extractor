@@ -263,18 +263,23 @@ def load_document_type(name: str, config_dir: Path = CONFIG_DIR) -> DocumentType
     return DocumentType(**_read_yaml(config_dir / "document_types" / f"{name}.yaml"))
 
 
-class ModelPrice(BaseModel):
+class ModelInfo(BaseModel):
+    """One entry in configs/models.yaml: price and what the model supports."""
+
     model_config = ConfigDict(extra="forbid")
     input: float = Field(ge=0)  # US dollars per million input tokens
     output: float = Field(ge=0)
+    # Can the model be FORCED to call our tool (tool_choice "tool")? Some newer
+    # models refuse that; llm.py then uses tool_choice "auto" + a strict tool.
+    forced_tool_choice: bool = True
 
 
-def load_model_prices(config_dir: Path = CONFIG_DIR) -> dict[str, ModelPrice]:
-    """Prices from configs/models.yaml (for cost estimates only)."""
+def load_model_info(config_dir: Path = CONFIG_DIR) -> dict[str, ModelInfo]:
+    """Everything in configs/models.yaml, by model ID."""
     path = config_dir / "models.yaml"
     if not path.exists():
         return {}
-    return {model: ModelPrice(**price) for model, price in _read_yaml(path).items()}
+    return {model: ModelInfo(**info) for model, info in _read_yaml(path).items()}
 
 
 def load_client(client_id: str, config_dir: Path = CONFIG_DIR) -> tuple[ClientConfig, DocumentType]:

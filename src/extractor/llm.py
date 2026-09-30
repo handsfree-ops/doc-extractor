@@ -2,14 +2,23 @@
 
 Keeping this in its own small file means that if you ever swap models or
 providers, only this file changes.
+
+How we get structured answers: Claude "calls a tool" whose input is our form.
+Most models can be FORCED to call it (tool_choice "tool"). Some newer models
+refuse forcing (e.g. claude-sonnet-5-5); for those, configs/models.yaml says
+forced_tool_choice: false and we use tool_choice "auto" + a strict tool
+(the answer must match the form exactly) + a clear instruction.
 """
 
 from __future__ import annotations
 
+import copy
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
+from .config import load_model_info
 from .schema import TOOL_NAME
 
 
@@ -66,6 +75,31 @@ def make_client() -> Any:
     return anthropic.Anthropic(max_retries=3)
 
 
+@lru_cache(maxsize=None)
+def supports_forced_tool_choice(model: str) -> bool:
+    """From configs/models.yaml; models not listed there are assumed to support it."""
+    info = load_model_info().get(model)
+    return info.forced_tool_choice if info else True
+
+
+def _strict(schema: dict) -> dict:
+    """Strict tools need every object to say additionalProperties: false."""
+    schema = copy.deepcopy(schema)
+
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get("type") == "object":
+                node.setdefault("additionalProperties", False)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(schema)
+    return schema
+
+
 def call_claude(
     client: Any,
     *,
@@ -75,23 +109,28 @@ def call_claude(
     content_block: dict,
     tool: dict,
 ) -> LLMResult:
+    if supports_forced_tool_choice(model):
+        tools, tool_choice = [tool], {"type": "tool", "name": TOOL_NAME}  # force a structured answer
+        request_text = "Extract the data from this document."
+    else:
+        strict_tool = dict(tool, input_schema=_strict(tool["input_schema"]), strict=True)
+        tools, tool_choice = [strict_tool], {"type": "auto"}
+        request_text = f"Extract the data from this document. Answer only by calling the {TOOL_NAME} tool, once."
+
     started = time.perf_counter()
     try:
         response = client.messages.create(
             model=model,
             max_tokens=max_tokens,
             # No `temperature` here: Claude Sonnet 5 rejects it. Consistent answers
-            # come from forcing the structured tool below instead.
+            # come from the structured tool instead.
             system=system_prompt,
-            tools=[tool],
-            tool_choice={"type": "tool", "name": TOOL_NAME},  # force a structured answer
+            tools=tools,
+            tool_choice=tool_choice,
             messages=[
                 {
                     "role": "user",
-                    "content": [
-                        content_block,
-                        {"type": "text", "text": "Extract the data from this document."},
-                    ],
+                    "content": [content_block, {"type": "text", "text": request_text}],
                 }
             ],
         )

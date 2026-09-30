@@ -24,7 +24,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from .config import ClientConfig, DocumentType, ModelPrice
+from .config import ClientConfig, DocumentType, ModelInfo
 from .files import InputFileError
 from .llm import ExtractionError, FatalAPIError, TemporaryAPIError
 from .pipeline import client_output_dir, process_document
@@ -59,7 +59,7 @@ def inbox_files(folder: Path) -> list[Path]:
     )
 
 
-def estimate_cost(model: str, input_tokens: int, output_tokens: int, prices: dict[str, ModelPrice]) -> float | None:
+def estimate_cost(model: str, input_tokens: int, output_tokens: int, prices: dict[str, ModelInfo]) -> float | None:
     """US dollars, or None if this model's price isn't in configs/models.yaml."""
     price = prices.get(model)
     if price is None:

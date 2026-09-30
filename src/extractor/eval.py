@@ -3,6 +3,7 @@ queue catch its mistakes?
 
     python -m extractor.eval --client demo_client --models claude-sonnet-5
     python -m extractor.eval --client demo_client --models claude-sonnet-5 --cases 1,6,8
+    python -m extractor.eval --client demo_client --rescore 20260930-113404   (free: saved results)
 
 It runs every case in evals/<document_type>/ through the REAL pipeline, compares
 the result with the case's correct answers, and reports:
@@ -25,6 +26,7 @@ The data is synthetic (fictional documents), so scores are optimistic.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -37,7 +39,7 @@ import yaml
 from dotenv import load_dotenv
 
 from .batch import estimate_cost
-from .config import PROJECT_ROOT, ClientConfig, DocumentType, load_client, load_model_prices
+from .config import PROJECT_ROOT, ClientConfig, DocumentType, load_client, load_model_info
 from .files import InputFileError
 from .llm import ExtractionError, FatalAPIError, TemporaryAPIError, make_client
 from .pipeline import process_document
@@ -125,6 +127,7 @@ class CaseScore:
     line_count_ok: bool = True
     review_expected: bool = False
     review_actual: bool = False
+    answer_problems: int = 0  # parts of Claude's answer in the wrong shape (repaired or flagged)
     input_tokens: int = 0
     output_tokens: int = 0
     seconds: float = 0.0
@@ -142,6 +145,7 @@ def score_case(case: Case, result: dict, doc_type: DocumentType) -> CaseScore:
         expected_missing=sorted(expected - raised),
         unexpected_flags=sorted(raised - expected - allowed),
         review_actual=bool(result.get("needs_review")),
+        answer_problems=len(result.get("answer_problems") or []),
         input_tokens=result.get("usage", {}).get("input_tokens", 0),
         output_tokens=result.get("usage", {}).get("output_tokens", 0),
         seconds=result.get("usage", {}).get("seconds", 0.0),
@@ -206,9 +210,15 @@ def run_model(model, cases, client: ClientConfig, doc_type, as_of, run_id, anthr
         try:
             result = process_document(case.document, eval_client, doc_type, anthropic_client=anthropic_client,
                                       tracer=tracer, today=as_of)
+        except FatalAPIError:
+            raise  # bad key / no credit: stop everything
         except (InputFileError, ExtractionError, TemporaryAPIError) as exc:
             scores.append(CaseScore(case=case.id, failed=type(exc).__name__))
             progress(f"  {case.id:<42} ✗ no usable answer ({type(exc).__name__})")
+            continue
+        except Exception as exc:  # a bug must not throw away a paid run: count it and carry on
+            scores.append(CaseScore(case=case.id, failed=f"unexpected {type(exc).__name__}"))
+            progress(f"  {case.id:<42} ✗ unexpected error ({type(exc).__name__}); see the report")
             continue
         s = score_case(case, result, doc_type)
         scores.append(s)
@@ -272,6 +282,7 @@ def summarise(model: str, scores: list[CaseScore], run_date: str, prices) -> dic
         "line_cells_total": sum(s.line_cells_total for s in scored),
         "line_count_wrong": [s.case for s in scored if not s.line_count_ok],
         "review_mismatches": [s.case for s in answered if s.review_expected != s.review_actual],
+        "answer_shape_problems": [(s.case, s.answer_problems) for s in answered if s.answer_problems],
         "tokens_in": tokens_in,
         "tokens_out": tokens_out,
         "cost_usd": cost,
@@ -307,6 +318,7 @@ def report_text(report: dict) -> str:
         ("Non-invoices rejected", lambda m: _pct(m["not_invoice_rejected"], m["not_invoice_total"])),
         ("Line-item cells correct", lambda m: _pct(m["line_cells_correct"], m["line_cells_total"])),
         ("No usable answer (reliability)", lambda m: str(len(m["failed_cases"]))),
+        ("Answers in the wrong shape (repaired/flagged)", lambda m: str(len(m.get("answer_shape_problems", [])))),
         ("Cost per document", lambda m: f"US${m['cost_per_doc_usd']:.4f}" if m["cost_per_doc_usd"] is not None else "unknown"),
         ("Average seconds", lambda m: f"{m['avg_seconds']:.1f}" if m["avg_seconds"] is not None else "n/a"),
     ]
@@ -330,6 +342,7 @@ def report_text(report: dict) -> str:
             ("Unexpected flags", [f"{c}: {f}" for c, f in m["unexpected_flags"]]),
             ("Wrong number of line items", m["line_count_wrong"]),
             ("No usable answer", [f"{c}: {e}" for c, e in m["failed_cases"]]),
+            ("Answers in the wrong shape", [f"{c}: {n} part(s)" for c, n in m.get("answer_shape_problems", [])]),
         ]
         for title, items in sections:
             out.append(f"**{title}:** " + ("none" if not items else ""))
@@ -352,7 +365,7 @@ def run_eval(client, doc_type, models, set_dir: Path, *, anthropic_client, trace
     cases = select_cases(cases, case_filter)
     now = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo(client.timezone))
     run_id = now.strftime("%Y%m%d-%H%M%S")
-    prices = load_model_prices()
+    prices = load_model_info()
     report = {"run_id": run_id, "run_date": now.date().isoformat(), "as_of": as_of.isoformat(),
               "eval_set": str(set_dir.relative_to(PROJECT_ROOT)) if set_dir.is_relative_to(PROJECT_ROOT) else str(set_dir),
               "cases": len(cases), "case_filter": case_filter or "all", "synthetic_note": SYNTHETIC_NOTE, "models": []}
@@ -367,18 +380,64 @@ def run_eval(client, doc_type, models, set_dir: Path, *, anthropic_client, trace
     return report
 
 
+def rescore(client, doc_type, run_ids: list[str], set_dir: Path, *, now: datetime | None = None,
+            reports_dir: Path | None = None, progress=print) -> dict:
+    """Score SAVED results from earlier runs again: no Claude calls, free.
+
+    Useful after fixing a label, or to combine models from different runs
+    (e.g. a run that crashed halfway plus a rerun of the missing model).
+    """
+    from . import pipeline  # read PROJECT_ROOT at call time (tests point it elsewhere)
+
+    as_of, cases = load_eval_set(set_dir)
+    now = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo(client.timezone))
+    prices = load_model_info()
+    report = {"run_id": "rescore-" + now.strftime("%Y%m%d-%H%M%S"), "run_date": now.date().isoformat(),
+              "as_of": as_of.isoformat(), "rescored_from": run_ids,
+              "eval_set": str(set_dir.relative_to(PROJECT_ROOT)) if set_dir.is_relative_to(PROJECT_ROOT) else str(set_dir),
+              "cases": len(cases), "case_filter": "all", "synthetic_note": SYNTHETIC_NOTE, "models": []}
+    # A case's saved result is named after its document_id: the fingerprint of the file.
+    doc_ids = {c.id: hashlib.sha256(c.document.read_bytes()).hexdigest()[:16] for c in cases}
+    for run_id in run_ids:
+        run_dir = pipeline.PROJECT_ROOT / "evals" / "runs" / run_id
+        run_date = f"{run_id[:4]}-{run_id[4:6]}-{run_id[6:8]}" if re.match(r"\d{8}-", run_id) else run_id
+        for model_dir in sorted(p for p in run_dir.iterdir() if p.is_dir()):
+            results = {}
+            for path in (model_dir / client.client_id / "json").glob("*.json"):
+                r = json.loads(path.read_text(encoding="utf-8"))
+                results[r.get("document_id")] = r
+            if not results:
+                continue  # e.g. a model whose run crashed before saving anything
+            model = next(iter(results.values())).get("model", model_dir.name)
+            scores = [score_case(c, results[doc_ids[c.id]], doc_type) if doc_ids[c.id] in results
+                      else CaseScore(case=c.id, failed="not in the saved run") for c in cases]
+            progress(f"Rescored {model} from run {run_id}: {len(results)} saved result(s)")
+            report["models"].append(summarise(model, scores, run_date, prices))
+    if reports_dir is not None:
+        report["files"] = [str(p) for p in write_report(report, reports_dir)]
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Measure extraction accuracy on the eval set.")
     parser.add_argument("--client", required=True, help="client_id whose config (prompts, checks) is evaluated")
     parser.add_argument("--models", help="comma-separated model IDs (default: the client's model)")
     parser.add_argument("--cases", help="only these cases, e.g. 1,6,8 (manifest order is kept)")
     parser.add_argument("--set", help="eval set folder (default: evals/<document_type>)")
+    parser.add_argument("--rescore", help="re-score SAVED runs instead (free), e.g. 20260930-113404,20260930-120000")
     args = parser.parse_args(argv)
 
     load_dotenv()
     client, doc_type = load_client(args.client)
     models = [m.strip() for m in (args.models or client.model).split(",") if m.strip()]
     set_dir = Path(args.set) if args.set else EVALS_DIR / doc_type.name
+
+    if args.rescore:
+        run_ids = [r.strip() for r in args.rescore.split(",") if r.strip()]
+        report = rescore(client, doc_type, run_ids, set_dir, reports_dir=EVALS_DIR / "reports")
+        print("\n" + report_text(report))
+        print("Report saved: " + ", ".join(report["files"]))
+        return 0
 
     def tracer_for(model, run_id):
         return Tracer(environment="eval", extra_tags=["eval", f"eval_run:{run_id}", f"model:{model}"])

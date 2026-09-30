@@ -17,7 +17,7 @@ from PIL import Image
 
 from extractor import cli
 from extractor.batch import apply_retention, estimate_cost, inbox_files, run_folder
-from extractor.config import PROJECT_ROOT, ModelPrice, load_client
+from extractor.config import PROJECT_ROOT, ModelInfo, load_client
 from extractor.files import InputFileError, clean_image, load_document
 from extractor.llm import ExtractionError, FatalAPIError, TemporaryAPIError, call_claude
 from extractor.schema import TOOL_NAME
@@ -413,7 +413,7 @@ def test_debug_mode_lets_unexpected_errors_crash(env):
 
 
 def test_cost_estimate():
-    prices = {"claude-sonnet-5": ModelPrice(input=2.0, output=10.0)}
+    prices = {"claude-sonnet-5": ModelInfo(input=2.0, output=10.0)}
     assert estimate_cost("claude-sonnet-5", 4779, 637, prices) == pytest.approx(0.016, abs=0.0001)
     assert estimate_cost("some-other-model", 1, 1, prices) is None
 

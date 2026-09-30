@@ -170,6 +170,150 @@ def test_report_files_isolation_and_scores(isolated):
     assert all(isinstance(value, (int, float)) for _, value, _ in tracer.scores)
 
 
+# --- Stage B: models that can't be forced to call the tool ----------------------------
+
+
+def test_model_capabilities_come_from_models_yaml():
+    from extractor.llm import supports_forced_tool_choice
+
+    assert supports_forced_tool_choice("claude-sonnet-5") is True
+    assert supports_forced_tool_choice("claude-haiku-4-5-20251001") is True
+    assert supports_forced_tool_choice("claude-sonnet-5-5") is False
+    assert supports_forced_tool_choice("some-future-model") is True  # not listed: assume yes
+
+
+def _call(model, fake):
+    from extractor.llm import call_claude
+    from extractor.schema import build_system_prompt, build_tool
+
+    _, doc_type = load_client("demo_client")
+    tool = build_tool(doc_type)
+    call_claude(fake, model=model, max_tokens=10, system_prompt=build_system_prompt(doc_type),
+                content_block={"type": "text", "text": "x"}, tool=tool)
+    return tool
+
+
+def test_unforceable_model_gets_auto_choice_and_a_strict_tool():
+    fake = FakeClaude([perfect_answer(load_eval_set(EVAL_SET)[1][0].label)])
+    sent = {}
+    original = fake.create
+    fake.create = lambda **kw: (sent.update(kw), original(**kw))[1]
+    original_tool = _call("claude-sonnet-5-5", fake)
+
+    assert sent["tool_choice"] == {"type": "auto"}
+    tool = sent["tools"][0]
+    assert tool["strict"] is True
+    objects = []
+
+    def collect(node):
+        if isinstance(node, dict):
+            if node.get("type") == "object":
+                objects.append(node)
+            for v in node.values():
+                collect(v)
+        elif isinstance(node, list):
+            for v in node:
+                collect(v)
+
+    collect(tool["input_schema"])
+    assert objects and all(o.get("additionalProperties") is False for o in objects)
+    assert "additionalProperties" not in original_tool["input_schema"]  # the original form is untouched
+    assert "calling the record_extraction tool" in sent["messages"][0]["content"][1]["text"]
+
+
+def test_forceable_model_still_uses_forced_choice():
+    fake = FakeClaude([perfect_answer(load_eval_set(EVAL_SET)[1][0].label)])
+    sent = {}
+    original = fake.create
+    fake.create = lambda **kw: (sent.update(kw), original(**kw))[1]
+    _call("claude-sonnet-5", fake)
+    assert sent["tool_choice"] == {"type": "tool", "name": TOOL_NAME}
+    assert "strict" not in sent["tools"][0]
+
+
+def test_reply_without_a_tool_call_is_an_extraction_error():
+    from extractor.llm import ExtractionError
+
+    class ChattyClaude:
+        messages = None
+
+        def __init__(self):
+            self.messages = self
+
+        def create(self, **kw):
+            text = SimpleNamespace(type="text", text="Here is the data: ...")
+            return SimpleNamespace(content=[text], stop_reason="end_turn",
+                                   usage=SimpleNamespace(input_tokens=1, output_tokens=1))
+
+    with pytest.raises(ExtractionError, match="did not return structured data"):
+        _call("claude-sonnet-5-5", ChattyClaude())
+
+
+# --- Robustness: malformed answers, crashes, rescoring ----------------------------------
+
+
+def test_field_sent_as_json_text_is_decoded_and_garbage_is_flagged_not_crashed():
+    from extractor.schema import normalise_answer
+
+    _, doc_type = load_client("demo_client")
+    answer = perfect_answer(load_eval_set(EVAL_SET)[1][0].label)
+    answer["supplier_name"] = json.dumps(answer["supplier_name"])  # an object sent as TEXT
+    answer["invoice_number"] = "INV-2026-0147"  # a bare string instead of {value, confidence}
+    answer["line_items"] = json.dumps(answer["line_items"])
+    clean, problems = normalise_answer(doc_type, answer)
+
+    assert clean["supplier_name"]["value"] == "Karoo Office Supplies (Pty) Ltd"  # decoded
+    assert clean["invoice_number"] == {"value": None, "confidence": "low",
+                                       "note": "The answer for this field came back in an unexpected format."}
+    assert len(clean["line_items"]) == 3
+    assert "supplier_name: came back as text, decoded" in problems
+    assert "invoice_number: unexpected format, ignored" in problems
+    assert not any("INV-2026" in p for p in problems)  # problems name fields, never values
+
+
+def test_malformed_answer_goes_through_the_pipeline_and_is_flagged(isolated):
+    _, cases = load_eval_set(EVAL_SET)
+    answer = perfect_answer(cases[0].label)
+    answer["invoice_number"] = "INV-2026-0147"  # wrong shape
+    _, m, _ = run([answer], isolated, cases="1")
+    assert m["failed_cases"] == []  # no crash
+    assert m["missed_errors"] == []  # the broken field is flagged ("Required field missing")
+    assert m["answer_shape_problems"] == [("case_01_clean", 1)]
+
+
+def test_an_unexpected_crash_in_one_case_does_not_lose_the_run(isolated, monkeypatch):
+    _, cases = load_eval_set(EVAL_SET)
+    calls = {"n": 0}
+    real = __import__("extractor.eval", fromlist=["process_document"]).process_document
+
+    def sometimes_broken(*a, **kw):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise AttributeError("a bug")
+        return real(*a, **kw)
+
+    monkeypatch.setattr("extractor.eval.process_document", sometimes_broken)
+    _, m, _ = run([perfect_answer(c.label) for c in cases[1:2]], isolated, cases="1,2")
+    assert m["failed_cases"] == [("case_01_clean", "unexpected AttributeError")]
+    assert m["fields_correct"] == 9  # case 2 was still scored
+
+
+def test_rescore_rebuilds_a_report_from_saved_results_without_calling_claude(isolated):
+    from extractor.eval import rescore
+
+    _, cases = load_eval_set(EVAL_SET)
+    report, first, _ = run([perfect_answer(c.label) for c in cases[:3]], isolated, cases="1,2,3")
+    client, doc_type = load_client("demo_client")
+    again = rescore(client, doc_type, [report["run_id"]], EVAL_SET, now=NOW,
+                    reports_dir=isolated / "reports", progress=lambda *a: None)
+    m = again["models"][0]
+    assert m["model"] == "claude-sonnet-5"
+    assert m["fields_correct"] == first["fields_correct"] == 27
+    # Cases that weren't in the saved run are reported as such, not silently skipped
+    assert len(m["failed_cases"]) == 22 and m["failed_cases"][0][1] == "not in the saved run"
+    assert (isolated / "reports" / f"{again['run_id']}.md").exists()
+
+
 # --- The generator's self-check -----------------------------------------------------
 
 

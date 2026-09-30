@@ -333,7 +333,9 @@ def cases():
         "Boland Bakery Wholesale CC", "4987654321", "BBW/0932", d(2026, 9, 3), d(2026, 10, 3),
         [item("Sourdough loaves (crate of 20)", 3, 540.00), item("Rusks, buttermilk 1kg", 12, 89.50),
          item("Delivery fee", 1, 150.00)], money_style="za", date_style="slash"),
-        notes="Amounts written 'R 1 234,56'.")
+        allowed_flags=["invoice_date", "due_date"],
+        notes="Amounts written 'R 1 234,56'. Dates printed dd/mm/yyyy, which is ambiguous: "
+              "flagging them for a check is acceptable caution.")
     add("case_05_faded_vat_number", "pdf", invoice(
         "Stellenbosch Wine Logistics (Pty) Ltd", "4456789012", "SWL-2231", d(2026, 9, 12), d(2026, 10, 12),
         [item("Pallet transport, local", 2, 1450.00), item("Cold storage, per week", 3, 380.00)], faded_vat=True),

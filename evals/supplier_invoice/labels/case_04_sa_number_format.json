@@ -32,6 +32,9 @@
     }
   ],
   "expected_flags": [],
-  "allowed_flags": [],
-  "notes": "Amounts written 'R 1 234,56'."
+  "allowed_flags": [
+    "invoice_date",
+    "due_date"
+  ],
+  "notes": "Amounts written 'R 1 234,56'. Dates printed dd/mm/yyyy, which is ambiguous: flagging them for a check is acceptable caution."
 }

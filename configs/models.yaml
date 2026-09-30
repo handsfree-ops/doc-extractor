@@ -1,8 +1,15 @@
-# Model prices, used only for the cost ESTIMATE in the run summary.
-# US dollars per million tokens (standard rates, no batch or caching discounts).
-# Checked against platform.claude.com/docs/en/about-claude/pricing on 2026-09-30.
-# Prices change: check that page now and then and update these numbers.
-# A model missing from this list simply shows "cost unknown".
+# Models we can use: price (for the cost ESTIMATE in run summaries) and
+# what each model supports.
+#
+# input / output: US dollars per million tokens (standard rates, no batch or
+#   caching discounts). Checked against
+#   platform.claude.com/docs/en/about-claude/pricing on 2026-09-30.
+#   Prices change: check that page now and then and update these numbers.
+# forced_tool_choice: can the model be FORCED to call our tool? Default true.
+#   Checked with a live test call on 2026-09-30 (M5 step 0).
+#
+# A model missing from this list shows "cost unknown" and is assumed to
+# support forced tool choice.
 
 claude-sonnet-5:
   input: 2.00
@@ -11,6 +18,7 @@ claude-sonnet-5:
 claude-sonnet-5-5:
   input: 2.00
   output: 10.00
+  forced_tool_choice: false   # returns a 400 for tool_choice "tool"; llm.py uses "auto" + a strict tool
 
 claude-haiku-4-5-20251001:
   input: 1.00

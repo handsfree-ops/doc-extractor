@@ -48,6 +48,14 @@ Each failure becomes a review flag with a plain-English reason.
 **Why it matters:** "97% of fields correct, every error caught by the review queue" is what wins clients. It's also your safety net when you change prompts.
 **Test:** the eval runs and prints a table.
 
+**Done (2026-09-30):** 25-case synthetic set, `python -m extractor.eval`, model comparison. See `docs/M5_RESULTS.md`: keep `claude-sonnet-5`; Sonnet 5.5 is a ready alternative (revisit at the pilot, after at least two more eval runs); Haiku 4.5 isn't suitable.
+
+### Planned checks and eval work (after M6)
+- **Consistency with history (generic check):** if a supplier seen before appears with a **different VAT number** (and later, **different bank details**), flag it. That catches plausible misreads that pass format checks, and it's a well-known invoice-fraud control: changed bank details on a familiar supplier's invoice is a common scam.
+- **A VAT number check digit:** a generic `checksum` option on the `pattern` check, if SA VAT numbers have a verifiable check-digit algorithm (confirm against published real numbers first).
+- **A "hard" eval tier:** 5–10 cases where Sonnet makes some errors (real crumpled or low-light phone photos, heavy blur, thermal-paper receipts, varied handwriting).
+- **Eval headline wording:** report accuracy plus "A of B errors flagged", never an empty "0 missed errors".
+
 ## M6: Second document type with zero code changes
 **Add:** `configs/document_types/receipt.yaml` and a new client config that uses it. **No Python changes allowed.** If you find you need one, turn it into a config option.
 **Test:** receipts extract correctly and the invoice tests still pass. This is the proof your product is reusable.
