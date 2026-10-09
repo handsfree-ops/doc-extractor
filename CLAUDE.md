@@ -48,6 +48,7 @@ For the receipt document type: `python -m extractor.eval --client demo_expenses`
 - `src/extractor/review_map.py`: which fields a review flag concerns (shared by workbook and eval)
 - `src/extractor/eval.py`: accuracy evaluation on `evals/<document_type>/` (fictional set + labels)
 - `src/extractor/cli.py`: `python -m extractor.cli <files> --client <id>`
+- `src/extractor/api.py`: the web API (`POST /extract/{client_id}`), run by Docker; see `docker-compose.yml`
 - `tests/`: run offline with a fake Claude client (no API cost)
 
 ## Commands
@@ -59,6 +60,7 @@ For the receipt document type: `python -m extractor.eval --client demo_expenses`
   (subset: `--cases 1,6,8`; rebuild the eval set: `python scripts/make_eval_set.py`)
 - Receipts (second document type, client `demo_expenses`): `python -m extractor.eval --client demo_expenses`
   (rebuild the receipt eval set: `python scripts/make_receipt_eval_set.py`)
+- Web API + n8n in Docker: `docker compose up --build -d` (API http://localhost:8000/health, n8n http://localhost:5678; setup in docs/SETUP.md Part D)
 - Test: `pytest`
 - Make a sample invoice: `python scripts/make_sample_invoice.py`
 - Rebuild the Excel workbook (free, no Claude calls): `python -m extractor.spreadsheet --client demo_client`

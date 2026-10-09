@@ -230,6 +230,10 @@ class ClientConfig(BaseModel):
     # None (the default) means never delete. failed/ and extracted results are
     # always kept. Only enable if the client keeps originals elsewhere (SARS: 5 years).
     retention_days: int | None = Field(default=None, ge=1)
+    # Cost/abuse guard for automatic intake (the web API): at most this many
+    # documents per day. None (the default) means no cap. The Anthropic
+    # workspace spend limit stays the final backstop.
+    max_documents_per_day: int | None = Field(default=None, ge=1)
 
     @field_validator("timezone")
     @classmethod

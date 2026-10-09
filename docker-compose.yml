@@ -1,0 +1,50 @@
+# Runs the extractor API and n8n together (Milestone 7).
+#
+#   docker compose up --build -d      start both (in the background)
+#   docker compose logs -f extractor  watch the API's log
+#   docker compose down               stop both (data volumes are kept)
+#
+# Both are reachable ONLY from this computer (127.0.0.1), not from the network:
+#   API:  http://localhost:8000/health
+#   n8n:  http://localhost:5678
+# Inside Docker, n8n reaches the API at http://extractor:8000
+#
+# Values like ${N8N_ENCRYPTION_KEY} come from the .env file (never committed).
+
+services:
+  extractor:
+    build: .
+    env_file: .env                       # Anthropic, Langfuse and EXTRACTOR_API_KEY
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./configs:/app/configs:ro        # config changes apply without a rebuild (restart the service)
+      - ./output:/app/output             # results land in the same output/ folder as command-line runs
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:2.42.6              # pinned: upgrade deliberately, not by accident
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      # Encrypts the credentials n8n stores. Keep it in .env AND Bitwarden: if it is
+      # lost or changed, stored credentials can't be read any more.
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - GENERIC_TIMEZONE=Africa/Johannesburg
+      - TZ=Africa/Johannesburg
+      # POPIA: n8n stores each run's data (incl. attachments and the API's reply)
+      # unless told otherwise. Keep nothing from successful runs, keep failed runs
+      # only for 72 hours (for troubleshooting), and prune automatically.
+      - EXECUTIONS_DATA_SAVE_ON_SUCCESS=none
+      - EXECUTIONS_DATA_SAVE_ON_ERROR=all
+      - EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS=false
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=72
+    volumes:
+      - n8n_data:/home/node/.n8n         # n8n's database, workflows and credentials
+    depends_on:
+      - extractor
+    restart: unless-stopped
+
+volumes:
+  n8n_data:

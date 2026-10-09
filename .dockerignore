@@ -1,0 +1,19 @@
+# Never put secrets, client documents or results into the image (POPIA).
+.env
+inbox/
+output/
+client_documents/
+evals/
+evals_private/
+
+# Not needed to run the API
+.venv/
+.git/
+tests/
+docs/
+samples/
+scripts/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/

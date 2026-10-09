@@ -94,6 +94,57 @@ You're ready for Milestone 1's real test. See `MILESTONES.md`.
 
 ---
 
+## Part D: Milestone 7 setup (Docker, the web API and n8n)
+
+**Stage A: Docker and the API** (do this first)
+
+### D1. Docker Desktop
+1. docker.com → Download **Docker Desktop for Windows** → install with the defaults (it uses **WSL 2**; allow it to install or enable it if asked) → **restart** the computer.
+2. Open Docker Desktop once and wait until it says the engine is running. (It must be running whenever you use `docker compose`.)
+3. Licence: Docker Desktop is free for small businesses under Docker's licence terms. Check the current terms when installing.
+4. Check: in the VS Code terminal, `docker --version` and `docker compose version` both print a version.
+
+### D2. Two new secrets in `.env`
+1. Generate two long random values (run it twice; the venv must be active):
+   ```
+   python -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+2. Add them to `.env` (see `.env.example`): `EXTRACTOR_API_KEY=` (the first one) and `N8N_ENCRYPTION_KEY=` (the second one).
+3. **Save both in Bitwarden** ("doc-extractor: EXTRACTOR_API_KEY" and "n8n encryption key"). **Never change or lose `N8N_ENCRYPTION_KEY`:** n8n uses it to encrypt the credentials it stores.
+
+### D3. Start everything
+```
+docker compose up --build -d
+```
+The first time, this downloads and builds for a few minutes. Then:
+- `docker compose ps` shows **extractor** and **n8n** as running ("healthy" for the extractor after about 30 s).
+- http://localhost:8000/health in a browser shows `{"status":"ok"}`.
+- http://localhost:5678 shows n8n's first-time setup page (you'll use it in Stage B).
+
+Both are reachable **only from this computer** (`127.0.0.1`), not from your network.
+
+### D4. Test the API with a fictional invoice (about 2 US cents)
+Replace `<your key>` with your `EXTRACTOR_API_KEY`:
+```
+curl.exe -s -H "X-API-Key: <your key>" -F "file=@samples/sample_invoice.pdf" http://localhost:8000/extract/demo_client
+```
+You get the extracted data back as JSON. (In PowerShell, use `curl.exe`, not `curl`.)
+
+### D5. Everyday Docker commands
+- Stop: `docker compose down` (your n8n data is kept in a Docker volume)
+- After changing Python code: `docker compose up --build -d`
+- After changing only `configs/`: `docker compose restart extractor`
+- See the API's log: `docker compose logs -f extractor` (Ctrl+C to stop watching)
+
+### POPIA notes for Docker and n8n
+- The image never contains `.env`, `inbox/`, `output/` or test documents (`.dockerignore`).
+- The API deletes every upload after processing. Results go to `output/` (gitignored), as for command-line runs.
+- **n8n keeps each run's data (including attachments and the API's reply) unless told otherwise.** `docker-compose.yml` sets it to keep **nothing** from successful runs and to keep failed runs for **72 hours** only, with automatic pruning (`EXECUTIONS_DATA_*` settings). Don't change these without a reason.
+
+**Stage B (n8n, test mailbox, Google Sheet)** will be added here when Stage A is done.
+
+---
+
 ## Using Claude Code on this project
 In the VS Code terminal, inside the project folder, run `claude`. It reads `CLAUDE.md` automatically, so it knows the architecture rules and that you're learning. Good first prompts:
 - "Explain how a document flows through this project, file by file."

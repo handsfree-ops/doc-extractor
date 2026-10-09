@@ -69,9 +69,12 @@ def process_document(
     tracer: Tracer,
     save: bool = True,
     today: date | None = None,  # tests pass a fixed date; normally "today" in the client's timezone
+    source_name: str | None = None,  # the original file name, if the file was saved under another name (web API)
 ) -> dict:
     doc = load_document(path, client.allowed_extensions, client.max_file_mb, client.max_image_px)
     today = today or local_today(client.timezone)
+    # Display name only (never used as a path): the base name, kept short.
+    display_name = Path(source_name).name[:200] if source_name else doc.path.name
     # The duplicate memory is only needed if this document type has a duplicate check.
     uses_duplicates = any(isinstance(c, DuplicateCheck) for c in doc_type.validation)
     seen = SeenDocuments(seen_documents_path(client)) if uses_duplicates else None
@@ -79,7 +82,7 @@ def process_document(
     # What Langfuse sees about the input. Never the file itself unless allowed.
     input_summary = {"document_id": doc.document_id, "media_type": doc.media_type, "size_kb": doc.size_kb}
     if client.trace_content:
-        input_summary["file_name"] = doc.path.name
+        input_summary["file_name"] = display_name
 
     with tracer.document_run(
         client_id=client.client_id,
@@ -118,7 +121,7 @@ def process_document(
             flags += check_flags
         result = {
             "document_id": doc.document_id,
-            "source_file": doc.path.name,
+            "source_file": display_name,
             "client_id": client.client_id,
             "document_type": doc_type.name,
             "extracted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

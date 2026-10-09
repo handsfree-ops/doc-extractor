@@ -7,6 +7,8 @@ Photos are cleaned before sending (Milestone 4):
   * turned upright (phones store rotation as a separate note, EXIF)
   * shrunk if the longest side is over max_image_px (less upload, lower cost)
   * re-saved as a plain JPG, which drops hidden data such as GPS location
+iPhone HEIC photos are opened too (pillow-heif) and converted the same way.
+A client only accepts them if .heic is in its allowed_extensions.
 """
 
 from __future__ import annotations
@@ -18,6 +20,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
+from pillow_heif import register_heif_opener
+
+register_heif_opener()  # lets Pillow open .heic/.heif photos
 
 MEDIA_TYPES = {
     ".pdf": "application/pdf",
@@ -26,6 +31,8 @@ MEDIA_TYPES = {
     ".png": "image/png",
     ".webp": "image/webp",
     ".gif": "image/gif",
+    ".heic": "image/heic",  # always converted to JPEG before sending
+    ".heif": "image/heif",
 }
 
 
@@ -75,7 +82,7 @@ def load_document(
 
     ext = path.suffix.lower()
     if ext not in allowed_extensions or ext not in MEDIA_TYPES:
-        hint = " (iPhone HEIC photos: export as JPG first)" if ext in (".heic", ".heif") else ""
+        hint = " (iPhone HEIC photos: add .heic to allowed_extensions, or export as JPG)" if ext in (".heic", ".heif") else ""
         raise InputFileError(f"'{ext}' files are not supported. Allowed: {', '.join(allowed_extensions)}{hint}")
 
     data = path.read_bytes()

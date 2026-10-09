@@ -19,7 +19,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from .batch import BatchSummary, estimate_cost, run_folder
+from .batch import BatchSummary, InboxBusyError, estimate_cost, run_folder
 from .config import load_client, load_model_info
 from .files import InputFileError
 from .llm import ExtractionError, FatalAPIError, TemporaryAPIError, make_client
@@ -105,8 +105,12 @@ def main(argv: list[str] | None = None) -> int:
     anthropic_client = make_client()
     failures = 0
     if args.folder:
-        summary = run_folder(args.folder, client, doc_type, anthropic_client=anthropic_client, tracer=tracer,
-                             report=_report, debug=args.debug)
+        try:
+            summary = run_folder(args.folder, client, doc_type, anthropic_client=anthropic_client, tracer=tracer,
+                                 report=_report, debug=args.debug)
+        except InboxBusyError as exc:
+            print(f"✗ {exc}", file=sys.stderr)
+            return 1
         print_batch_summary(summary, client.model)
         failures = 1 if summary.stopped_early else 0  # failed files are expected; a stopped run isn't
     else:

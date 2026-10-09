@@ -67,6 +67,13 @@ Each failure becomes a review flag with a plain-English reason.
 **Add:** a tiny web API (FastAPI) around the pipeline, packaged with Docker. An n8n workflow: new email with attachment in a shared mailbox → send to the API → append the result to a Google Sheet → email the reviewer if flagged. Your corrections in the sheet become new eval cases.
 **Test:** email yourself an invoice; it appears in the Google Sheet within a minute.
 **Note:** write values to the Google Sheet as raw text (e.g. `valueInputOption=RAW`), so text from a document that starts with `=` can never run as a formula (same protection as the Excel workbook in M3).
+**Plan:** `docs/M7_PLAN.md`. Stage A (API + Docker) and Stage B (n8n + Sheet + alerts) are in M7. **Stage C (reviewer corrections → private eval cases) moves to after M8,** when a pilot client with consent exists.
+**Future eval case:** a document containing prompt-injection text ("ignore your instructions…"). The forced tool call and the maths checks should limit the damage; the eval should prove it.
+
+### Notes for M8 (from the M7 review)
+- **Client mailboxes need OAuth:** many SA SMEs use **Microsoft 365**, which doesn't allow basic-auth IMAP, so use n8n's Outlook/Microsoft OAuth nodes (Gmail OAuth for Google Workspace clients). The IMAP + app-password setup is for the M7 test mailbox only.
+- **Per-client API keys and HTTPS** for the deployed API.
+- **The operator agreement** names Google, Anthropic, Langfuse and the hosting provider as **sub-processors**, with data stored outside SA. The client's Google Sheet lives in the client's own account (they can revoke the service account at any time). Reviewer emails go from and to the client's own mailbox, and never attach the document.
 
 ## M8: Deploy and record the demo
 **Add:** deploy the container (Railway/Render to start, or AWS `af-south-1` Cape Town for clients who want data in SA), with that client's own API keys and Langfuse project. Write the go-live checklist. Record the demo (see `DEMO.md`).

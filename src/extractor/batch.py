@@ -31,6 +31,35 @@ from .pipeline import client_output_dir, process_document
 from .tracing import Tracer
 
 PROCESSED, FAILED = "processed", "failed"
+LOCK_NAME = ".extractor.lock"  # hidden file: inbox_files() ignores it
+STALE_LOCK_SECONDS = 3600  # a lock older than this is left over from a crash
+
+
+class InboxBusyError(RuntimeError):
+    """Another run is already processing this inbox."""
+
+
+def _take_lock(folder: Path, now: datetime) -> tuple[Path, str]:
+    """Create the inbox lock file. Returns (lock path, warning or "")."""
+    lock = folder / LOCK_NAME
+    warning = ""
+    if lock.exists():
+        age = now.timestamp() - lock.stat().st_mtime
+        if age < STALE_LOCK_SECONDS:
+            raise InboxBusyError(
+                f"Another run is already processing {folder} (started {int(age // 60)} min ago). "
+                "Wait for it to finish, or delete the .extractor.lock file if no run is active."
+            )
+        warning = f"Took over an old lock file ({int(age // 3600)} h old), probably left by a crashed run."
+        lock.unlink(missing_ok=True)
+    try:
+        # O_EXCL: fails if another run created the file in the meantime
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError as exc:
+        raise InboxBusyError(f"Another run just started on {folder}.") from exc
+    with os.fdopen(fd, "w") as fh:
+        fh.write(f"pid {os.getpid()} started {now.isoformat(timespec='seconds')}\n")
+    return lock, warning
 MAX_TEMPORARY_ERRORS_IN_A_ROW = 3
 # Files that tools like Windows and Excel drop into folders; never documents.
 IGNORED_NAMES = {"desktop.ini", "thumbs.db", ".ds_store"}
@@ -142,13 +171,30 @@ def run_folder(
     report(kind, path, detail) is called as things happen, so the CLI can
     print progress. kind is "processed" (detail = result), "failed",
     "retry" or "note" (detail = message).
+
+    Only one run per inbox at a time: a lock file is held while it runs
+    (InboxBusyError if another run is active).
     """
     folder = Path(folder)
     if not folder.is_dir():
         raise FileNotFoundError(f"Inbox folder not found: {folder}")
     now = now or datetime.now(timezone.utc)
     report = report or (lambda kind, path, detail: None)
-    summary = BatchSummary()
+    lock, warning = _take_lock(folder, now)
+    try:
+        summary = BatchSummary()
+        if warning:
+            summary.notes.append(warning)
+            report("note", folder, warning)
+        return _process_inbox(folder, client, doc_type, anthropic_client=anthropic_client, tracer=tracer,
+                              now=now, today=today, report=report, debug=debug, summary=summary)
+    finally:
+        lock.unlink(missing_ok=True)  # always release, even after an error
+
+
+def _process_inbox(folder, client, doc_type, *, anthropic_client, tracer, now, today, report, debug,
+                   summary: BatchSummary) -> BatchSummary:
+    """The work of run_folder(), done while holding the inbox lock."""
     files = inbox_files(folder)
     temporary_in_a_row = 0
 

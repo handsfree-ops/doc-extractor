@@ -12,10 +12,14 @@ dependencies = [
     "tzdata",  # timezone data; Windows doesn't ship it with Python
     "openpyxl>=3.1",  # writes the Excel workbook (Milestone 3)
     "pillow>=10.1",  # shrinks and cleans photos before sending (Milestone 4)
+    "pillow-heif>=0.18",  # opens iPhone HEIC photos (Milestone 7)
+    "fastapi>=0.115",  # the web API that n8n sends documents to (Milestone 7)
+    "uvicorn>=0.30",  # runs the web API
+    "python-multipart>=0.0.9",  # file uploads for the web API
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "reportlab>=4"]
+dev = ["pytest>=8", "reportlab>=4", "httpx"]  # httpx: FastAPI's test client
 
 [project.scripts]
 extract = "extractor.cli:main"
