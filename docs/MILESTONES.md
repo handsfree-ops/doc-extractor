@@ -54,7 +54,10 @@ Each failure becomes a review flag with a plain-English reason.
 - **Consistency with history (generic check):** if a supplier seen before appears with a **different VAT number** (and later, **different bank details**), flag it. That catches plausible misreads that pass format checks, and it's a well-known invoice-fraud control: changed bank details on a familiar supplier's invoice is a common scam.
 - **A VAT number check digit:** a generic `checksum` option on the `pattern` check, if SA VAT numbers have a verifiable check-digit algorithm (confirm against published real numbers first).
 - **A "hard" eval tier:** 5–10 cases where Sonnet makes some errors (real crumpled or low-light phone photos, heavy blur, thermal-paper receipts, varied handwriting).
-- **Eval headline wording:** report accuracy plus "A of B errors flagged", never an empty "0 missed errors".
+- ~~**Eval headline wording**~~: done in the M6 pre-work.
+- **Eval line-item scoring:** treat an empty quantity and 1 as equal for items printed without a quantity (seen in M6: Claude varies between the two from run to run). Optionally compare descriptions more loosely. This is an `eval.py` change, so it's for after M6.
+
+- **"Can VAT on this receipt be claimed?" checks (future, after M6):** SA rules on what makes a slip or invoice valid for claiming input VAT (e.g. a supplier VAT number, and fuller tax-invoice details above a certain amount) could become checks that tell a bookkeeper "VAT on this receipt probably can't be claimed". **The thresholds must be confirmed with an accountant before building.**
 
 ## M6: Second document type with zero code changes
 **Add:** `configs/document_types/receipt.yaml` and a new client config that uses it. **No Python changes allowed.** If you find you need one, turn it into a config option.

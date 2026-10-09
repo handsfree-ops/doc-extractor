@@ -1,0 +1,26 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "CloudDesk Software SA (Pty) Ltd",
+    "merchant_vat_number": "4559988776",
+    "receipt_number": "CDS-77120",
+    "transaction_date": "2026-09-28",
+    "transaction_time": "09:15",
+    "currency": "ZAR",
+    "total_amount": 1150.0,
+    "vat_amount": 150.0,
+    "tip_amount": null,
+    "payment_method": "card",
+    "category": "other"
+  },
+  "line_items": [
+    {
+      "description": "Team plan, 5 seats (September)",
+      "quantity": null,
+      "line_total": 1150.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "An online invoice clearly marked PAID (card): counts as a receipt."
+}

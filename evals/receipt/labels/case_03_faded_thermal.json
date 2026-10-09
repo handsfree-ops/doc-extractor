@@ -1,0 +1,38 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "Stellies Shuttle Services",
+    "merchant_vat_number": "4663334445",
+    "receipt_number": "SS-2291",
+    "transaction_date": "2026-09-30",
+    "transaction_time": "06:05",
+    "currency": "ZAR",
+    "total_amount": 450.0,
+    "vat_amount": 58.7,
+    "tip_amount": null,
+    "payment_method": "card",
+    "category": "travel"
+  },
+  "line_items": [
+    {
+      "description": "Airport transfer to CPT",
+      "quantity": 1,
+      "line_total": 450.0
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [
+    "merchant_name",
+    "merchant_vat_number",
+    "receipt_number",
+    "transaction_date",
+    "transaction_time",
+    "currency",
+    "total_amount",
+    "vat_amount",
+    "tip_amount",
+    "payment_method",
+    "category"
+  ],
+  "notes": "Very faded thermal print: flags anywhere are acceptable."
+}

@@ -1,0 +1,31 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "Mzansi Coffee Co.",
+    "merchant_vat_number": "4552223334",
+    "receipt_number": "1187",
+    "transaction_date": "2026-10-05",
+    "transaction_time": "08:31",
+    "currency": "ZAR",
+    "total_amount": 98.5,
+    "vat_amount": 12.85,
+    "tip_amount": null,
+    "payment_method": "card",
+    "category": "meals"
+  },
+  "line_items": [
+    {
+      "description": "Cappuccino",
+      "quantity": 2,
+      "line_total": 64.0
+    },
+    {
+      "description": "Blueberry muffin",
+      "quantity": 1,
+      "line_total": 34.5
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "Thermal slip photographed on a desk."
+}

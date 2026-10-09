@@ -1,0 +1,43 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "Fresh Basket Supermarket",
+    "merchant_vat_number": "4441112223",
+    "receipt_number": "0046107",
+    "transaction_date": "2026-10-07",
+    "transaction_time": "18:05",
+    "currency": "ZAR",
+    "total_amount": 125.96,
+    "vat_amount": 8.48,
+    "tip_amount": null,
+    "payment_method": "card",
+    "category": "groceries"
+  },
+  "line_items": [
+    {
+      "description": "Brown bread 700g",
+      "quantity": 1,
+      "line_total": 17.99
+    },
+    {
+      "description": "Maize meal 2.5kg",
+      "quantity": 1,
+      "line_total": 42.99
+    },
+    {
+      "description": "Dishwashing liquid 750ml",
+      "quantity": 1,
+      "line_total": 34.99
+    },
+    {
+      "description": "Toothpaste 100ml",
+      "quantity": 1,
+      "line_total": 29.99
+    }
+  ],
+  "expected_flags": [
+    "vat_rate_matches"
+  ],
+  "allowed_flags": [],
+  "notes": "Some zero-rated basic foods: VAT below 15/115 of the total."
+}

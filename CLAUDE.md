@@ -57,6 +57,8 @@ For the receipt document type: `python -m extractor.eval --client demo_expenses`
 - Make a fictional test inbox: `python scripts/make_test_inbox.py`
 - Evaluate accuracy (costs ~US$0.45 per model): `python -m extractor.eval --client demo_client --models claude-sonnet-5`
   (subset: `--cases 1,6,8`; rebuild the eval set: `python scripts/make_eval_set.py`)
+- Receipts (second document type, client `demo_expenses`): `python -m extractor.eval --client demo_expenses`
+  (rebuild the receipt eval set: `python scripts/make_receipt_eval_set.py`)
 - Test: `pytest`
 - Make a sample invoice: `python scripts/make_sample_invoice.py`
 - Rebuild the Excel workbook (free, no Claude calls): `python -m extractor.spreadsheet --client demo_client`

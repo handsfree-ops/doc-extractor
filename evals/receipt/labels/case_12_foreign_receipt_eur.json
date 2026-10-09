@@ -1,0 +1,33 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "Cafe Rossio",
+    "merchant_vat_number": null,
+    "receipt_number": "R-2210",
+    "transaction_date": "2026-09-29",
+    "transaction_time": "13:02",
+    "currency": "EUR",
+    "total_amount": 8.1,
+    "vat_amount": null,
+    "tip_amount": null,
+    "payment_method": "card",
+    "category": "meals"
+  },
+  "line_items": [
+    {
+      "description": "Tosta mista",
+      "quantity": 1,
+      "line_total": 4.5
+    },
+    {
+      "description": "Galao",
+      "quantity": 2,
+      "line_total": 3.6
+    }
+  ],
+  "expected_flags": [
+    "currency_is_zar"
+  ],
+  "allowed_flags": [],
+  "notes": "A business-trip receipt in EUR."
+}

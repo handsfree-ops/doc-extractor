@@ -1,0 +1,125 @@
+# Document type: receipt (till slips, card slips, e-receipts)
+# ---------------------------------------------------------------
+# For employee expense claims and petty cash. Built in Milestone 6
+# with NO Python changes: everything here uses existing options.
+#
+# Field types: string | number | integer | date
+#   - date   -> returned as YYYY-MM-DD
+#   - number -> plain decimal, e.g. 1234.56 (no "R", no spaces)
+
+name: receipt
+description: >
+  A receipt proving that a purchase was PAID at the point of sale: a till
+  slip, a card-machine slip or an e-receipt, usually from South Africa.
+  Many South African till slips are titled "TAX INVOICE"; they are still
+  receipts. A supplier invoice clearly marked as paid (e.g. "PAID", or a card
+  payment confirmation) also counts as a receipt. A supplier invoice that
+  REQUESTS payment (a due date, bank details, "amount due"), a quote, a
+  statement or a delivery note is NOT a receipt.
+
+instructions: |
+  - "Merchant" is the business that sold the goods or service.
+  - If the image shows MORE THAN ONE receipt, set document_matches_type to false and say so in the note of merchant_name.
+  - South African slips may write amounts like "R 1 234,56" (space thousands, comma decimal). Convert to 1234.56.
+  - total_amount is the amount actually paid, including VAT (and including any tip).
+  - vat_amount: SA slips usually show the VAT included in the total (e.g. "VAT incl. 15%"). Record that amount. If no VAT amount is printed, leave it empty WITH AN EMPTY NOTE (that is normal on fuel and card slips, not a problem).
+  - If a tip or gratuity is shown, put it in tip_amount AND record it as a line item (description "Tip"), wherever it is printed, so the line items add up to the total.
+  - If a rounding line is printed (cash rounding, e.g. "Rounding -0.07"), record it as a line item (description "Rounding"), wherever it is printed.
+  - payment_method: one of cash, card, eft, other (lowercase).
+  - category: your suggestion for the expense category, one of fuel, meals, travel, accommodation, stationery, groceries, other (lowercase). This is a suggestion; it is not printed on the receipt.
+  - Copy every number exactly as printed, even if the arithmetic on the slip is wrong. Never correct or recalculate totals.
+  - POPIA: never record card numbers (even partly masked), account numbers, loyalty-card numbers or any person's name.
+
+fields:
+  - name: merchant_name
+    type: string
+    description: Trading name of the business that sold the goods or service.
+    required: true
+  - name: merchant_vat_number
+    type: string
+    description: Merchant's VAT registration number (in South Africa, 10 digits starting with 4).
+  - name: receipt_number
+    type: string
+    description: Slip, transaction, receipt or invoice number.
+  - name: transaction_date
+    type: date
+    description: Date of the purchase.
+    required: true
+  - name: transaction_time
+    type: string
+    description: Time of the purchase as HH:MM (24-hour), if printed.
+  - name: currency
+    type: string
+    description: ISO currency code, e.g. ZAR, EUR. Use ZAR if amounts use "R".
+    required: true
+  - name: total_amount
+    type: number
+    description: Amount paid, including VAT and any tip.
+    required: true
+  - name: vat_amount
+    type: number
+    description: VAT included in the total, if printed.
+  - name: tip_amount
+    type: number
+    description: Tip or gratuity, if shown.
+  - name: payment_method
+    type: string
+    description: "cash, card, eft or other."
+  - name: category
+    type: string
+    description: "Suggested expense category: fuel, meals, travel, accommodation, stationery, groceries or other."
+    flag_on_confidence: false   # a suggestion, not printed on the receipt: don't flag uncertainty
+
+line_items:
+  enabled: true
+  fields:
+    - name: description
+      type: string
+      description: What was bought (or "Tip", "Rounding").
+    - name: quantity
+      type: number
+      description: Quantity, if shown (e.g. 2, or 45.32 litres).
+    - name: line_total
+      type: number
+      description: Amount for this line, as printed (usually including VAT).
+
+# Checks run after Claude answers. All are existing generic check types.
+validation:
+  - name: lines_add_up
+    check: sum
+    add: [line_items.line_total]
+    equals_any: [total_amount]
+    tolerance: 0.10                       # SA cash totals are rounded down to the nearest 10c
+    tolerance_per_line: 0.01
+  - name: vat_rate_matches
+    check: rate
+    field: vat_amount
+    of: total_amount
+    rate: 0.130435                        # 15/115: the VAT share of a VAT-inclusive total
+    tolerance: 0.02
+    tolerance_per_line: 0.01
+    hint: The receipt may include zero-rated items (e.g. basic foods), or the total includes a tip, which carries no VAT.
+  - name: vat_number_format
+    check: pattern
+    field: merchant_vat_number
+    pattern: '^4\d{9}$'                   # SA: 10 digits starting with 4
+  - name: currency_is_zar
+    check: pattern
+    field: currency
+    pattern: '^ZAR$'
+    hint: "Foreign-currency receipt: confirm the exchange rate used for the claim."
+  - name: receipt_date_plausible
+    check: date_range
+    field: transaction_date
+    max_days_in_future: 0
+    max_days_old: 90                      # typical expense-claim window; match the client's policy
+  - name: not_a_duplicate
+    check: duplicate
+    key_sets:
+      - [merchant_name, receipt_number]
+      - [merchant_name, transaction_date, transaction_time, total_amount]   # the same slip claimed twice
+
+# Excel workbook: output/<client_id>/<client_id>_results.xlsx
+spreadsheet:
+  documents_sheet: Receipts
+  key_columns: [merchant_name, transaction_date, total_amount, category]

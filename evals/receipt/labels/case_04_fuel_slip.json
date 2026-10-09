@@ -1,0 +1,26 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "Karoo Fuel Stop",
+    "merchant_vat_number": "4774445556",
+    "receipt_number": "88213",
+    "transaction_date": "2026-10-06",
+    "transaction_time": "15:20",
+    "currency": "ZAR",
+    "total_amount": 1046.89,
+    "vat_amount": null,
+    "tip_amount": null,
+    "payment_method": "card",
+    "category": "fuel"
+  },
+  "line_items": [
+    {
+      "description": "UNL95 45.32 L @ R23.10",
+      "quantity": 45.32,
+      "line_total": 1046.89
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "Decimal quantity (litres); no VAT line printed."
+}

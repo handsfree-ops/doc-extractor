@@ -1,0 +1,43 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "The Olive Tree Bistro",
+    "merchant_vat_number": "4885556667",
+    "receipt_number": "T12-0931",
+    "transaction_date": "2026-10-03",
+    "transaction_time": "20:47",
+    "currency": "ZAR",
+    "total_amount": 314.0,
+    "vat_amount": 37.04,
+    "tip_amount": 30.0,
+    "payment_method": "card",
+    "category": "meals"
+  },
+  "line_items": [
+    {
+      "description": "Grilled hake",
+      "quantity": 1,
+      "line_total": 145.0
+    },
+    {
+      "description": "Greek salad",
+      "quantity": 1,
+      "line_total": 89.0
+    },
+    {
+      "description": "Sparkling water",
+      "quantity": 2,
+      "line_total": 50.0
+    },
+    {
+      "description": "Tip",
+      "quantity": null,
+      "line_total": 30.0
+    }
+  ],
+  "expected_flags": [
+    "vat_rate_matches"
+  ],
+  "allowed_flags": [],
+  "notes": "Total includes a R30 tip (no VAT on tips): the VAT check fails, correctly."
+}

@@ -1,0 +1,36 @@
+# Client configuration: one file per client.
+# ---------------------------------------------------------------
+# A fictional client that submits EXPENSE RECEIPTS (Milestone 6).
+# To onboard a new client: copy this file, change the values.
+# Secrets (API keys) never go in here. They live in .env.
+# Who submitted a claim is NOT read from the receipt (POPIA): it will come
+# from the intake channel (e.g. the sender's email address) in Milestone 7.
+
+client_id: demo_expenses            # lowercase, no spaces. Tags every Langfuse trace.
+display_name: Demo Expenses (Pty) Ltd
+document_type: receipt              # must match a file in configs/document_types/
+
+# Model settings
+model: claude-sonnet-5              # see docs/M5_RESULTS.md for the model comparison
+max_tokens: 4096
+
+# Input rules
+allowed_extensions: [".pdf", ".jpg", ".jpeg", ".png", ".webp"]
+max_file_mb: 20
+max_image_px: 2000                  # photos are shrunk to this (longest side) before sending
+
+# Local timezone: decides what "today" is for date checks
+timezone: Africa/Johannesburg
+
+# Retention (POPIA data minimisation): not set, so originals are never deleted.
+# ONLY ENABLE IF THE CLIENT KEEPS ORIGINALS ELSEWHERE: this system is not the
+# client's record archive (SARS: generally 5 years). Confirm with the client
+# and their accountant first. Example: retention_days: 30
+
+# Output
+output_dir: output                  # results go to output/<client_id>/
+
+# Privacy (POPIA)
+# false = Langfuse only receives metadata (token counts, timings, confidence
+# levels, review flags). The document and the extracted values are NOT sent.
+trace_content: false

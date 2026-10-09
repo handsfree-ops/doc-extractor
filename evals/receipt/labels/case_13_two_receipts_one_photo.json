@@ -1,0 +1,10 @@
+{
+  "document_matches_type": false,
+  "fields": {},
+  "line_items": [],
+  "expected_flags": [
+    "document"
+  ],
+  "allowed_flags": [],
+  "notes": "Two different receipts in one photo: must be rejected, not merged."
+}

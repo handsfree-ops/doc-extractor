@@ -1,0 +1,31 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "Paper Trail Stationers",
+    "merchant_vat_number": "4996667778",
+    "receipt_number": "PT-55021",
+    "transaction_date": "2026-10-01",
+    "transaction_time": "11:12",
+    "currency": "ZAR",
+    "total_amount": 184.99,
+    "vat_amount": 24.13,
+    "tip_amount": null,
+    "payment_method": "card",
+    "category": "stationery"
+  },
+  "line_items": [
+    {
+      "description": "A4 paper ream",
+      "quantity": 2,
+      "line_total": 130.0
+    },
+    {
+      "description": "Highlighters 4pk",
+      "quantity": 1,
+      "line_total": 54.99
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "A normal SA till slip titled TAX INVOICE: still a receipt."
+}

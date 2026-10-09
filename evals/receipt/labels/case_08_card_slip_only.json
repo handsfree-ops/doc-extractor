@@ -1,0 +1,26 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "Bean There Cafe",
+    "merchant_vat_number": null,
+    "receipt_number": "004512",
+    "transaction_date": "2026-10-04",
+    "transaction_time": "08:14",
+    "currency": "ZAR",
+    "total_amount": 68.5,
+    "vat_amount": null,
+    "tip_amount": null,
+    "payment_method": "card",
+    "category": "meals"
+  },
+  "line_items": [
+    {
+      "description": "Purchase",
+      "quantity": null,
+      "line_total": 68.5
+    }
+  ],
+  "expected_flags": [],
+  "allowed_flags": [],
+  "notes": "Card-machine slip only: one 'PURCHASE' amount, no VAT line, masked card number (never recorded)."
+}

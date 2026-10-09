@@ -1,0 +1,43 @@
+{
+  "document_matches_type": true,
+  "fields": {
+    "merchant_name": "Fresh Basket Supermarket",
+    "merchant_vat_number": "4441112223",
+    "receipt_number": "0045812",
+    "transaction_date": "2026-10-02",
+    "transaction_time": "17:42",
+    "currency": "ZAR",
+    "total_amount": 187.45,
+    "vat_amount": 24.45,
+    "tip_amount": null,
+    "payment_method": "card",
+    "category": "groceries"
+  },
+  "line_items": [
+    {
+      "description": "Milk 2L",
+      "quantity": 1,
+      "line_total": 32.99
+    },
+    {
+      "description": "Bread white",
+      "quantity": 2,
+      "line_total": 33.0
+    },
+    {
+      "description": "Coffee 250g",
+      "quantity": 1,
+      "line_total": 89.99
+    },
+    {
+      "description": "Apples 1.5kg",
+      "quantity": 1,
+      "line_total": 31.47
+    }
+  ],
+  "expected_flags": [
+    "not_a_duplicate"
+  ],
+  "allowed_flags": [],
+  "notes": "A photo of case 1: the same slip claimed twice."
+}
