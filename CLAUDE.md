@@ -29,8 +29,10 @@ The owner is a beginner programmer. When making changes:
 Any change to prompts or YAML instructions (including `schema.py`'s system prompt)
 → run `python -m extractor.eval --client demo_client --models <current model>` and
 compare with the last committed report in `evals/reports/` before committing.
-Report results as "N missed errors on the 25-case synthetic eval set (date, model)",
-never as a general guarantee.
+Report results as "X/Y fields correct on the N-case synthetic eval set (date, model)",
+plus "A of B extraction errors flagged" when the model made errors. Never as a
+general guarantee, and never as an empty "0 missed errors" when there were no errors.
+For the receipt document type: `python -m extractor.eval --client demo_expenses`.
 
 ## Layout
 - `src/extractor/config.py`: loads and validates YAML config
@@ -58,4 +60,4 @@ never as a general guarantee.
 - Test: `pytest`
 - Make a sample invoice: `python scripts/make_sample_invoice.py`
 - Rebuild the Excel workbook (free, no Claude calls): `python -m extractor.spreadsheet --client demo_client`
-- Rebuild the duplicate memory from saved results: `python scripts/backfill_seen_invoices.py --client demo_client`
+- Rebuild the duplicate memory from saved results: `python scripts/backfill_seen_documents.py --client demo_client`

@@ -1,6 +1,27 @@
 # Milestone 6 plan: a second document type (receipts) with zero Python changes
 
-**Status:** proposal (v1). **Nothing is built yet.** Please review it critically.
+**Status:** v2, approved with changes. **Section 0 supersedes the v1 text below wherever they differ.**
+
+---
+
+## 0. Changes after review (v2)
+
+**Pre-work commit** (generic code, before M6). This gains one item, a new generic per-field option:
+- **`flag_on_confidence: false`** (default `true`). The field is still extracted and scored in evals, but a non-high confidence (or "seen but not recorded") **doesn't raise a review flag**. A *required* field that's missing is still flagged. It's used for `category`, which is a suggestion, not something printed on the receipt.
+- The other pre-work items are unchanged: generic eval wording; `SeenInvoices` → `SeenDocuments` with an automatic file migration; and the eval headline "X/Y fields correct" plus "A of B extraction errors flagged". Also the `CLAUDE.md` standing-rule wording, which still says "N missed errors".
+
+**Receipt type changes (all config):**
+- **Cash rounding:** `lines_add_up` tolerance **0.10** (SA cash totals are rounded down to the nearest 10c, so the difference can be up to 9c). Instruction: record a printed rounding line as a line item.
+- **Tips:** a new optional field, **`tip_amount`** (number). Instruction: a tip goes in `tip_amount` (and stays a line item if it's printed in the list). The `vat_rate_matches` hint adds: "…or the total includes a tip, which carries no VAT."
+- **Duplicate key sets:** `[merchant_name, receipt_number]` and **`[merchant_name, transaction_date, transaction_time, total_amount]`** (with the time, two R35 coffees on the same day aren't flagged).
+- **Several receipts in one photo:** instruction → `document_matches_type: false`, and say so in the note. A new eval case.
+- **Paid online invoices:** a supplier invoice **clearly marked as paid** (e.g. "PAID", a card payment confirmation) counts as a receipt for expense purposes. One that requests payment doesn't. A new eval case.
+- **`category`:** kept, with `flag_on_confidence: false`. **No employee name** is ever extracted: the claimant will come from the intake channel in M7.
+- `rate: 0.130435` of the total (15/115) and `max_days_old: 90` (configurable) are both confirmed.
+
+**Eval set: 14 cases** (12 from v1 + **13: several receipts in one photo** → `document`; **14: a paid online invoice** → a valid receipt). In case 4 (the fuel slip), **no VAT line is printed**, so VAT is empty and nothing is flagged; this avoids depending on VAT-rate details for fuel that haven't been confirmed.
+
+**Future note** (to `docs/MILESTONES.md`, not built): SA rules on what makes a slip valid for **claiming input VAT** (e.g. a supplier VAT number, and fuller tax-invoice details above a certain amount) could become checks that say "VAT on this receipt probably can't be claimed". **The thresholds must be confirmed with an accountant before building.**
 
 ---
 

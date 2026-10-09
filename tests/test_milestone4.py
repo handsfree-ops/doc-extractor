@@ -335,7 +335,7 @@ def test_failed_files_appear_on_the_failed_sheet(env):
 
 
 def test_non_invoice_gets_one_flag_no_checks_and_is_not_remembered(env):
-    from extractor.pipeline import seen_invoices_path
+    from extractor.pipeline import seen_documents_path
 
     add_pdf(env.inbox, "letter.pdf")
     letter = {name: {"value": None, "confidence": "low", "note": ""} for name in invoice_answer()
@@ -346,7 +346,7 @@ def test_non_invoice_gets_one_flag_no_checks_and_is_not_remembered(env):
     result = captured["processed"]
     assert [fl["field"] for fl in result["review_flags"]] == ["document"]
     assert all(s.startswith("skipped: not a supplier_invoice") for s in result["checks"].values())
-    assert not seen_invoices_path(env.client).exists()  # nothing recorded for duplicates
+    assert not seen_documents_path(env.client).exists()  # nothing recorded for duplicates
 
 
 def test_value_seen_but_not_recorded_is_flagged(env):

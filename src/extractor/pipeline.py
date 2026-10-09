@@ -23,7 +23,7 @@ from .files import load_document
 from .llm import call_claude
 from .schema import build_system_prompt, build_tool, normalise_answer
 from .tracing import Tracer
-from .validation import ReviewFlag, SeenInvoices, local_today, run_checks
+from .validation import ReviewFlag, SeenDocuments, local_today, run_checks
 
 
 def is_wrong_document_type(data: dict) -> bool:
@@ -44,6 +44,8 @@ def find_review_flags(doc_type: DocumentType, data: dict) -> list[ReviewFlag]:
         note = (item.get("note") or "").strip()
         if field.required and value in (None, ""):
             flags.append(ReviewFlag(field.name, "Required field missing" + (f": {note}" if note else "")))
+        elif not field.flag_on_confidence:
+            continue  # a suggestion, not printed on the document: don't flag uncertainty
         elif value in (None, "") and note:
             # Claude saw something it couldn't record as a value (e.g. "30 days"
             # instead of a date). Without this, it would be silently dropped.
@@ -72,7 +74,7 @@ def process_document(
     today = today or local_today(client.timezone)
     # The duplicate memory is only needed if this document type has a duplicate check.
     uses_duplicates = any(isinstance(c, DuplicateCheck) for c in doc_type.validation)
-    seen = SeenInvoices(seen_invoices_path(client)) if uses_duplicates else None
+    seen = SeenDocuments(seen_documents_path(client)) if uses_duplicates else None
 
     # What Langfuse sees about the input. Never the file itself unless allowed.
     input_summary = {"document_id": doc.document_id, "media_type": doc.media_type, "size_kb": doc.size_kb}
@@ -162,9 +164,15 @@ def client_output_dir(client: ClientConfig) -> Path:
     return PROJECT_ROOT / client.output_dir / client.client_id
 
 
-def seen_invoices_path(client: ClientConfig) -> Path:
+def seen_documents_path(client: ClientConfig) -> Path:
     """Where the duplicate memory for this client lives."""
-    return client_output_dir(client) / "seen_invoices.json"
+    path = client_output_dir(client) / "seen_documents.json"
+    # Before M6 the file was called seen_invoices.json: carry it over once,
+    # so clients keep their duplicate history.
+    old = path.with_name("seen_invoices.json")
+    if old.exists() and not path.exists():
+        old.rename(path)
+    return path
 
 
 def save_result(result: dict, client: ClientConfig) -> Path:

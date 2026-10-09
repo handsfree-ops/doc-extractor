@@ -109,10 +109,11 @@ def test_perfect_answers_score_perfectly_on_the_whole_set(isolated):
     assert m["expected_flags_missing"] == []  # incl. the duplicate (case 20) and the due date (case 6)
     assert m["expected_flags_raised"] == m["expected_flags_total"]
     assert m["unexpected_flags"] == []
-    assert m["not_invoice_rejected"] == m["not_invoice_total"] == 4
+    assert m["wrong_type_rejected"] == m["wrong_type_total"] == 4
     assert m["line_cells_correct"] == m["line_cells_total"]
     assert m["review_mismatches"] == []
-    assert m["headline"].startswith("0 missed error(s) on the 25-case synthetic eval set (2026-09-30, claude-sonnet-5)")
+    # No errors made -> the headline states accuracy only, no empty "0 missed errors"
+    assert m["headline"] == "189/189 fields correct on the 25-case synthetic eval set (2026-09-30, claude-sonnet-5)"
 
 
 # --- Planted mistakes -----------------------------------------------------------
@@ -129,7 +130,8 @@ def test_planted_mistakes_are_scored_as_missed_caught_or_needless(isolated):
     assert [(e["case"], e["field"]) for e in m["missed_errors"]] == [("case_01_clean", "supplier_name")]
     assert m["caught_errors"] >= 1
     assert ("case_03_clean_layout_c", "invoice_number") in m["needless_flags"]
-    assert m["headline"].startswith("1 missed error(s)")
+    assert m["headline"] == ("25/27 fields correct on the 3-case synthetic eval set (2026-09-30, claude-sonnet-5); "
+                             "1 of 2 extraction errors flagged for review")
 
 
 def test_no_usable_answer_counts_as_reliability_not_field_errors(isolated):

@@ -12,7 +12,7 @@ the result with the case's correct answers, and reports:
   MISSED errors    wrong values that were NOT flagged for review  <- the one that matters
   caught errors    wrong values that WERE flagged (the review queue did its job)
   needless flags   correct values flagged anyway (reviewer time wasted)
-  expected flags   flags that SHOULD fire (bad maths on the document, not an invoice, ...)
+  expected flags   flags that SHOULD fire (bad maths on the document, wrong document type, ...)
   reliability      cases where no usable answer came back (counted separately)
   cost and speed
 
@@ -111,7 +111,7 @@ def same_value(kind: str, got, want) -> bool:
 class CaseScore:
     case: str
     failed: str = ""  # error type if no usable answer came back (reliability)
-    type_check_only: bool = False  # the document is NOT an invoice: only "was it rejected?" is scored
+    type_check_only: bool = False  # the document is the WRONG type: only "was it rejected?" is scored
     type_correct: bool = True
     fields_total: int = 0
     fields_correct: int = 0
@@ -152,7 +152,7 @@ def score_case(case: Case, result: dict, doc_type: DocumentType) -> CaseScore:
     )
 
     if not label.get("document_matches_type", True):
-        # Not an invoice: the only question is whether it was rejected.
+        # The wrong type of document: the only question is whether it was rejected.
         s.type_check_only = True
         s.type_correct = "document" in raised
         s.review_expected = True
@@ -224,7 +224,8 @@ def run_model(model, cases, client: ClientConfig, doc_type, as_of, run_id, anthr
         scores.append(s)
         _send_scores(tracer, s)
         if s.type_check_only:
-            progress(f"  {case.id:<42} {'✓ rejected as not an invoice' if s.type_correct else '✗ NOT rejected'}")
+            outcome = f"✓ rejected as not a {doc_type.name}" if s.type_correct else "✗ NOT rejected"
+            progress(f"  {case.id:<42} {outcome}")
         else:
             progress(f"  {case.id:<42} {s.fields_correct}/{s.fields_total} fields, "
                      f"{len(s.missed)} missed, {len(s.needless)} needless flag(s)")
@@ -261,23 +262,29 @@ def summarise(model: str, scores: list[CaseScore], run_date: str, prices) -> dic
     tokens_out = sum(s.output_tokens for s in scores)
     cost = estimate_cost(model, tokens_in, tokens_out, prices)
     answered = [s for s in scores if not s.failed]
+    caught = sum(len(s.caught) for s in scored)
+    # Honest headline: accuracy always; "errors flagged" only when there WERE errors
+    # (with 0 errors, "0 missed errors" says nothing about the safety net).
+    headline = f"{fields_correct}/{fields_total} fields correct on the {len(scores)}-case synthetic eval set ({run_date}, {model})"
+    if missed or caught:
+        headline += f"; {caught} of {caught + len(missed)} extraction errors flagged for review"
     return {
         "model": model,
-        "headline": f"{len(missed)} missed error(s) on the {len(scores)}-case synthetic eval set ({run_date}, {model})",
+        "headline": headline,
         "cases": len(scores),
         "failed_cases": [(s.case, s.failed) for s in scores if s.failed],
         "fields_correct": fields_correct,
         "fields_total": fields_total,
         "per_field": {k: {"correct": v[0], "total": v[1]} for k, v in per_field.items()},
         "missed_errors": missed,
-        "caught_errors": sum(len(s.caught) for s in scored),
+        "caught_errors": caught,
         "needless_flags": [(s.case, f) for s in scored for f in s.needless],
         "expected_flags_raised": expected_total - len(expected_missing),
         "expected_flags_total": expected_total,
         "expected_flags_missing": expected_missing,
         "unexpected_flags": [(s.case, f) for s in answered for f in s.unexpected_flags],
-        "not_invoice_rejected": sum(s.type_correct for s in type_cases),
-        "not_invoice_total": len(type_cases),
+        "wrong_type_rejected": sum(s.type_correct for s in type_cases),
+        "wrong_type_total": len(type_cases),
         "line_cells_correct": sum(s.line_cells_correct for s in scored),
         "line_cells_total": sum(s.line_cells_total for s in scored),
         "line_count_wrong": [s.case for s in scored if not s.line_count_ok],
@@ -315,7 +322,7 @@ def report_text(report: dict) -> str:
         ("Caught errors (wrong, flagged)", lambda m: str(m["caught_errors"])),
         ("Needless flags", lambda m: str(len(m["needless_flags"]))),
         ("Expected flags raised", lambda m: _pct(m["expected_flags_raised"], m["expected_flags_total"])),
-        ("Non-invoices rejected", lambda m: _pct(m["not_invoice_rejected"], m["not_invoice_total"])),
+        ("Wrong document type rejected", lambda m: _pct(m["wrong_type_rejected"], m["wrong_type_total"])),
         ("Line-item cells correct", lambda m: _pct(m["line_cells_correct"], m["line_cells_total"])),
         ("No usable answer (reliability)", lambda m: str(len(m["failed_cases"]))),
         ("Answers in the wrong shape (repaired/flagged)", lambda m: str(len(m.get("answer_shape_problems", [])))),

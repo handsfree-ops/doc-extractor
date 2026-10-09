@@ -5,7 +5,7 @@ Documents processed earlier (e.g. in Milestone 1) aren't in that memory yet.
 This reads output/<client_id>/json/*.json, oldest first, and records them.
 Safe to run more than once: already-known documents are left as they are.
 
-    python scripts/backfill_seen_invoices.py --client demo_client
+    python scripts/backfill_seen_documents.py --client demo_client
 
 POPIA: prints counts only, never supplier names, numbers or amounts.
 """
@@ -18,14 +18,14 @@ import sys
 from datetime import datetime
 
 from extractor.config import load_client
-from extractor.pipeline import seen_invoices_path
-from extractor.validation import SeenInvoices
+from extractor.pipeline import seen_documents_path
+from extractor.validation import SeenDocuments
 
 
 def backfill(client_id: str) -> tuple[int, int]:
     """Returns (results read, new fingerprints recorded)."""
     client, doc_type = load_client(client_id)
-    store_path = seen_invoices_path(client)
+    store_path = seen_documents_path(client)
     json_dir = store_path.parent / "json"
 
     results = []
@@ -37,7 +37,7 @@ def backfill(client_id: str) -> tuple[int, int]:
     # Oldest first, so the FIRST time we saw an invoice is the one remembered
     results.sort(key=lambda r: r.get("extracted_at", ""))
 
-    seen = SeenInvoices(store_path)
+    seen = SeenDocuments(store_path)
     before = len(seen.entries)
     for r in results:
         # Rebuild the shape Claude originally returned: {field: {"value": ...}, "line_items": [...]}

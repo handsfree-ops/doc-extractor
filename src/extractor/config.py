@@ -32,6 +32,10 @@ class FieldSpec(BaseModel):
     type: FieldType = "string"
     description: str
     required: bool = False
+    # False: still extracted (and scored in evals), but uncertainty about it doesn't
+    # raise a review flag. For suggestions that aren't printed on the document
+    # (e.g. an expense category). A missing REQUIRED field is still flagged.
+    flag_on_confidence: bool = True
 
     @field_validator("name")
     @classmethod

@@ -265,10 +265,10 @@ def duplicate_fingerprints(check: DuplicateCheck, data: dict) -> list[str]:
     return [fp for fp in prints if fp]
 
 
-class SeenInvoices:
+class SeenDocuments:
     """Remembers which documents a client has already processed.
 
-    Stored in output/<client_id>/seen_invoices.json as
+    Stored in output/<client_id>/seen_documents.json as
     {fingerprint: {"first_document_id": ..., "first_seen": "YYYY-MM-DD"}}.
 
     Honesty note: hashing low-variety values like invoice numbers is data
@@ -313,7 +313,7 @@ class SeenInvoices:
 
 
 def _check_duplicate(
-    check: DuplicateCheck, data: dict, document_id: str, seen: SeenInvoices | None
+    check: DuplicateCheck, data: dict, document_id: str, seen: SeenDocuments | None
 ) -> ReviewFlag | None:
     if seen is None:
         raise _Skip("no record of past documents available")
@@ -344,7 +344,7 @@ def run_checks(
     *,
     today: date,
     document_id: str = "",
-    seen: SeenInvoices | None = None,
+    seen: SeenDocuments | None = None,
 ) -> tuple[list[ReviewFlag], dict[str, str]]:
     """Run every configured check. Returns (review flags, audit trail)."""
     flags: list[ReviewFlag] = []

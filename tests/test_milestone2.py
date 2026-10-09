@@ -18,7 +18,7 @@ from extractor.config import PROJECT_ROOT, ClientConfig, DocumentType, load_clie
 from extractor.pipeline import process_document
 from extractor.schema import TOOL_NAME
 from extractor.tracing import Tracer
-from extractor.validation import SeenInvoices, local_today, run_checks
+from extractor.validation import SeenDocuments, local_today, run_checks
 
 TODAY = date(2026, 9, 30)
 SAMPLE = PROJECT_ROOT / "samples" / "sample_invoice.pdf"
@@ -215,7 +215,7 @@ def test_today_uses_the_client_timezone():
 
 
 def test_duplicates(doc_type, tmp_path):
-    seen = SeenInvoices(tmp_path / "seen_invoices.json")
+    seen = SeenDocuments(tmp_path / "seen_documents.json")
     first = correct_invoice()
     seen.record(doc_type, first, "doc-A", TODAY)
 
@@ -249,12 +249,48 @@ def test_duplicates(doc_type, tmp_path):
 
 
 def test_duplicate_store_keeps_no_raw_values(doc_type, tmp_path):
-    path = tmp_path / "seen_invoices.json"
-    SeenInvoices(path).record(doc_type, correct_invoice(), "doc-A", TODAY)
+    path = tmp_path / "seen_documents.json"
+    SeenDocuments(path).record(doc_type, correct_invoice(), "doc-A", TODAY)
     stored = path.read_text(encoding="utf-8")
     assert "Karoo" not in stored and "0147" not in stored and "7998" not in stored
     assert json.loads(stored)  # valid JSON, and it survives reloading:
-    assert SeenInvoices(path).entries == json.loads(stored)
+    assert SeenDocuments(path).entries == json.loads(stored)
+
+
+def test_flag_on_confidence_false_suppresses_uncertainty_flags_only():
+    from extractor.pipeline import find_review_flags
+
+    dt = DocumentType(name="t", description="t", fields=[
+        {"name": "category", "description": "a suggestion", "flag_on_confidence": False},
+        {"name": "label", "description": "required suggestion", "required": True, "flag_on_confidence": False},
+        {"name": "amount", "type": "number", "description": "normal field"},
+    ])
+    answer = {
+        "category": {"value": "meals", "confidence": "medium", "note": "guessed from items"},
+        "label": {"value": None, "confidence": "low", "note": ""},
+        "amount": {"value": 5.0, "confidence": "medium", "note": ""},
+        "document_matches_type": True,
+    }
+    flagged = {fl.field for fl in find_review_flags(dt, answer)}
+    assert "category" not in flagged  # uncertain suggestion: no flag
+    assert "label" in flagged  # but a missing REQUIRED field is still flagged
+    assert "amount" in flagged  # normal fields behave as before
+
+    answer["category"] = {"value": None, "confidence": "low", "note": "could not tell"}
+    assert "category" not in {fl.field for fl in find_review_flags(dt, answer)}  # no "seen but not recorded"
+
+
+def test_old_seen_invoices_file_is_carried_over(monkeypatch, tmp_path):
+    from extractor.pipeline import seen_documents_path
+
+    monkeypatch.setattr("extractor.pipeline.PROJECT_ROOT", tmp_path)
+    client, _ = load_client("demo_client")
+    folder = tmp_path / "output" / "demo_client"
+    folder.mkdir(parents=True)
+    (folder / "seen_invoices.json").write_text('{"abc": {"first_document_id": "doc-A", "first_seen": "2026-09-29"}}')
+    path = seen_documents_path(client)
+    assert path.name == "seen_documents.json" and not (folder / "seen_invoices.json").exists()
+    assert SeenDocuments(path).find("abc")["first_document_id"] == "doc-A"  # history kept
 
 
 # --- config validation ---------------------------------------------------
@@ -366,7 +402,7 @@ def test_failed_checks_send_no_amounts_to_the_tracer(pipeline_env):
 def test_backfill_remembers_the_earliest_copy(monkeypatch, tmp_path):
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("backfill", PROJECT_ROOT / "scripts" / "backfill_seen_invoices.py")
+    spec = importlib.util.spec_from_file_location("backfill", PROJECT_ROOT / "scripts" / "backfill_seen_documents.py")
     backfill_script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(backfill_script)
     monkeypatch.setattr("extractor.pipeline.PROJECT_ROOT", tmp_path)
@@ -385,7 +421,7 @@ def test_backfill_remembers_the_earliest_copy(monkeypatch, tmp_path):
 
     read, added = backfill_script.backfill("demo_client")
     assert read == 2 and added == 2  # two key sets -> two fingerprints, both from the same invoice
-    store = SeenInvoices(tmp_path / "output" / "demo_client" / "seen_invoices.json")
+    store = SeenDocuments(tmp_path / "output" / "demo_client" / "seen_documents.json")
     assert {e["first_document_id"] for e in store.entries.values()} == {"pdf"}
 
     # Running it again adds nothing
