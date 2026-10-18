@@ -143,7 +143,10 @@ def create_app(*, anthropic_client: Any = None, tracer: Tracer | None = None, ap
                     get_tracer().flush()
         except (InputFileError, ExtractionError) as exc:
             message = str(exc).replace(str(tmp), "the uploaded file")  # never show server paths
-            return _error(422, type(exc).__name__, message)
+            # The reply ends up in front of a bookkeeper (Google Sheet, reviewer email):
+            # drop Anthropic's technical details ("(Error code: 400 - {...})") and say what to do.
+            message = message.split(" (Error code")[0].strip()
+            return _error(422, type(exc).__name__, f"{message} Ask the sender for a readable copy.")
         except TemporaryAPIError:
             return _error(503, "TemporaryAPIError", "Claude is temporarily unavailable. Try again shortly.")
         except FatalAPIError as exc:

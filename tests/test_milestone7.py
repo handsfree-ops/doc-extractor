@@ -149,6 +149,17 @@ def test_file_problems_are_422_without_server_paths(isolated):
     assert post(c, name="notes.docx", content=b"PK fake").status_code == 422
 
 
+def test_damaged_file_reason_is_plain_language(isolated):
+    rejected = anthropic.BadRequestError(
+        "Error code: 400 - {'type': 'error', 'error': {'message': 'The PDF specified was not valid.'}}",
+        response=httpx2.Response(400, request=REQUEST), body=None)
+    r = post(client_for(rejected))
+    message = r.json()["message"]
+    assert r.status_code == 422
+    assert "Error code" not in message and "{" not in message  # no technical dump for the bookkeeper
+    assert message.endswith("Ask the sender for a readable copy.")
+
+
 def test_temporary_problem_is_503(isolated):
     r = post(client_for(anthropic.APIConnectionError(request=REQUEST)))
     assert r.status_code == 503

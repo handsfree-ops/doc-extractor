@@ -67,12 +67,14 @@ Each failure becomes a review flag with a plain-English reason.
 **Add:** a tiny web API (FastAPI) around the pipeline, packaged with Docker. An n8n workflow: new email with attachment in a shared mailbox → send to the API → append the result to a Google Sheet → email the reviewer if flagged. Your corrections in the sheet become new eval cases.
 **Test:** email yourself an invoice; it appears in the Google Sheet within a minute.
 **Note:** write values to the Google Sheet as raw text (e.g. `valueInputOption=RAW`), so text from a document that starts with `=` can never run as a formula (same protection as the Excel workbook in M3).
+**Done (2026-10-18):** emailed invoices → n8n → API → Google Sheet within about a minute; flagged and failed documents email the reviewer; two attachments → two rows; a resent invoice updates its row (no duplicate); an email without an attachment is ignored; a damaged PDF gives a "failed" row with a plain-language reason. Setup and lessons are in `docs/SETUP.md` Part D (D6–D11): spam filters, no pickup for emails moved out of Spam, reprocess by forwarding. **Not yet tested live** (covered only by the workflow's code): the signature-logo filter, the >10-attachments guard, and the daily cap via email (the cap itself is tested offline).
 **Plan:** `docs/M7_PLAN.md`. Stage A (API + Docker) and Stage B (n8n + Sheet + alerts) are in M7. **Stage C (reviewer corrections → private eval cases) moves to after M8,** when a pilot client with consent exists.
 **Future eval case:** a document containing prompt-injection text ("ignore your instructions…"). The forced tool call and the maths checks should limit the damage; the eval should prove it.
 
 ### Notes for M8 (from the M7 review)
 - **Client mailboxes need OAuth:** many SA SMEs use **Microsoft 365**, which doesn't allow basic-auth IMAP, so use n8n's Outlook/Microsoft OAuth nodes (Gmail OAuth for Google Workspace clients). The IMAP + app-password setup is for the M7 test mailbox only.
 - **Per-client API keys and HTTPS** for the deployed API.
+- **Spam filtering on intake mailboxes:** in the M7 test, the very first emailed invoice landed in the new mailbox's **Spam** folder, so n8n (which reads only the Inbox) never saw it. For each client: add "never send to spam" filters / allowed senders for their suppliers, and include "check the Spam folder" in the go-live checklist and the reviewer's routine.
 - **The operator agreement** names Google, Anthropic, Langfuse and the hosting provider as **sub-processors**, with data stored outside SA. The client's Google Sheet lives in the client's own account (they can revoke the service account at any time). Reviewer emails go from and to the client's own mailbox, and never attach the document.
 
 ## M8: Deploy and record the demo

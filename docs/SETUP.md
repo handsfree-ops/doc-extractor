@@ -141,7 +141,52 @@ You get the extracted data back as JSON. (In PowerShell, use `curl.exe`, not `cu
 - The API deletes every upload after processing. Results go to `output/` (gitignored), as for command-line runs.
 - **n8n keeps each run's data (including attachments and the API's reply) unless told otherwise.** `docker-compose.yml` sets it to keep **nothing** from successful runs and to keep failed runs for **72 hours** only, with automatic pruning (`EXECUTIONS_DATA_*` settings). Don't change these without a reason.
 
-**Stage B (n8n, test mailbox, Google Sheet)** will be added here when Stage A is done.
+**Stage B: email intake, Google Sheet and alerts**
+
+### D6. A dedicated test mailbox (never a personal one)
+1. Create a new Gmail account (e.g. `handsfreeops.test@gmail.com`). Save the password in Bitwarden.
+2. Turn on **2-Step Verification** (myaccount.google.com → Security). Add a recovery phone and recovery email.
+   *Brand-new accounts may show "We couldn't verify it's you" for a few days: stop retrying, use the account normally from the same browser/Wi-Fi, try again later.*
+3. Create an **app password**: https://myaccount.google.com/apppasswords → name `n8n` → save the 16 letters (no spaces) in Bitwarden.
+4. IMAP is always on for new Gmail accounts (Settings → Forwarding and POP/IMAP shows no on/off switch).
+5. **Spam:** a new mailbox puts emails with attachments into Spam, and **n8n only reads the Inbox**. For every expected sender: search `from:<sender>` → filter icon → **Create filter** → **Never send it to Spam**.
+
+### D7. Google Sheet + service account (no billing needed)
+1. console.cloud.google.com → New project `doc-extractor-dev` → enable **Google Sheets API** and **Google Drive API**.
+2. IAM & Admin → Service Accounts → Create `n8n-sheets` (no roles) → Keys → Add key → JSON. Paste the file's contents into a **Bitwarden secure note**, then delete the downloaded file.
+3. Create the Sheet, rename the tab to `Results`, and paste the header row (tab-separated):
+   `document_id status needs_review received_at sender file_name flags supplier_name supplier_vat_number invoice_number invoice_date due_date currency subtotal_excl_vat vat_amount total_amount duplicate_of`
+4. **Share** the Sheet with the service account's email as **Editor** (untick "Notify people").
+   For a real client: the Sheet lives in **the client's own** Google account; they share it with the service account and can revoke it any time.
+
+### D8. n8n: owner account and credentials
+Open http://localhost:5678, create the owner account (password in Bitwarden). Then **Overview → Credentials → Create credential**, using these exact names (the workflow files refer to them):
+
+| Credential type | Name | Settings |
+|---|---|---|
+| Google Service Account API | `Google Sheets (service account)` | Email from the key; Private Key = everything from `-----BEGIN PRIVATE KEY-----` to `-----END PRIVATE KEY-----\n` (without the quotes) |
+| Header Auth | `Extractor API key` | Name `X-API-Key`, Value = `EXTRACTOR_API_KEY` from `.env` |
+| IMAP | `Test mailbox (IMAP)` | user = mailbox address, password = app password, host `imap.gmail.com`, port 993, SSL on |
+| SMTP | `Test mailbox (SMTP)` | user = mailbox address, password = app password, host `smtp.gmail.com`, port 465, SSL on |
+
+### D9. Import and connect the workflows
+1. **Create → Workflow → ⋯ (top left, next to the name) → Import from File…**: first `n8n/workflows/error_alerts.json`, then `n8n/workflows/invoice_intake.json`. Save each.
+2. **Error alerts:** in "Alert the agency", set the SMTP credential, From = mailbox, To = the agency's alert address → Save → **Publish** (an error workflow must be published before it can be selected).
+3. **Invoice intake:**
+   - **Write to Google Sheet:** credential; Document = the Sheet's URL (By URL); Sheet = `Results`; Mapping Column Mode = **Map Automatically**; **Column to match on = `document_id`** (n8n clears this whenever the Document changes: re-pick it); Options → **Cell Format = "Let n8n format"** (RAW: the default would let a formula in a document run).
+   - **Reviewer alerts:** put the Sheet URL in `SHEET_LINK` at the top of the code.
+   - **Email the reviewer / Alert the agency:** SMTP credential, From = mailbox, To = reviewer / agency address.
+   - **New email:** IMAP credential. Then switch on the three email nodes (click a node, press **D**).
+   - **⋯ → Settings → Error Workflow** = "doc-extractor: error alerts" → Save.
+   - **Ctrl+S → Publish.** From now on n8n checks the mailbox every minute while Docker runs.
+
+### D10. Testing
+- **Without email:** in the intake workflow, click the orange **Execute workflow** button **next to "Test with sample invoices"** (the small ▶ on a node runs only that one node). It sends the 3 PDFs in `samples/` through the API into the Sheet.
+- **With email:** send a fictional invoice to the mailbox; a row appears within about a minute. A flagged or failed document also emails the reviewer (check Spam the first time).
+- **Troubleshooting:** the workflow's **Executions** tab shows failed runs (kept 72 h). Successful runs are not saved (POPIA). To see one while debugging, temporarily set ⋯ → Settings → *Save successful production executions* = Save, then set it back to **Do not save** and Publish again.
+
+### D11. Reprocessing an email
+n8n reacts to **newly arriving** emails and marks them read when it fetches them. An email moved out of Spam, or marked unread, is **not** picked up again. **To reprocess: forward the original email to the mailbox.** The Sheet updates the existing row (matched on `document_id`) instead of adding a duplicate.
 
 ---
 
