@@ -16,6 +16,7 @@ max_tokens: 4096
 allowed_extensions: [".pdf", ".jpg", ".jpeg", ".png", ".webp"]
 max_file_mb: 20
 max_image_px: 2000                  # photos are shrunk to this (longest side) before sending
+max_documents_per_day: 50           # web API cost/abuse guard: above this, documents are refused (HTTP 429)
 
 # Retention (POPIA data minimisation): delete ORIGINAL files from
 # inbox/<client_id>/processed after this many days. failed/ is never

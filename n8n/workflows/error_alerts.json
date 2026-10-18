@@ -1,0 +1,35 @@
+{
+  "name": "doc-extractor: error alerts",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "When a workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "fromEmail": "PASTE_TEST_MAILBOX_ADDRESS",
+        "toEmail": "PASTE_AGENCY_ALERT_EMAIL",
+        "subject": "=doc-extractor: '{{ $json.workflow.name }}' failed",
+        "emailFormat": "text",
+        "text": "=The workflow '{{ $json.workflow.name }}' stopped at node '{{ $json.execution.lastNodeExecuted }}'.\n\nError: {{ $json.execution.error.message }}\n\nOpen the failed run: {{ $json.execution.url }}\n\nTo reprocess: fix the cause, then forward the original email to the mailbox again (the Sheet updates rows, it never duplicates them).",
+        "options": {}
+      },
+      "name": "Alert the agency",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [260, 0],
+      "credentials": {
+        "smtp": { "name": "Test mailbox (SMTP)" }
+      }
+    }
+  ],
+  "connections": {
+    "When a workflow fails": {
+      "main": [[{ "node": "Alert the agency", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

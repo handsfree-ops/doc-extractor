@@ -1,0 +1,219 @@
+{
+  "name": "doc-extractor: invoice intake (demo_client)",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "downloadAttachments": true,
+        "format": "resolved",
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\"]"
+        }
+      },
+      "name": "New email (test mailbox)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "disabled": true,
+      "credentials": {
+        "imap": { "name": "Test mailbox (IMAP)" }
+      },
+      "notes": "Disabled until the test mailbox has an app password (SETUP Part D, B1). Marks emails as read when fetched: n8n can't defer that, so the Sheet uses append-or-update (safe to rerun) and the error workflow alerts you."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep only real documents from each email; skip logos, calendar invites etc.\n// Emails with MORE than 10 usable attachments are handled by 'Too many attachments?'.\nconst MAX_ATTACHMENTS = 10;\nconst MIN_IMAGE_BYTES = 20 * 1024; // smaller images are signature logos / icons\nconst DOCUMENTS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'];\nconst IMAGES = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'];\n\nconst items = $input.all();\nconst out = [];\nfor (let i = 0; i < items.length; i++) {\n  const email = items[i];\n  const sender = email.json.from?.value?.[0]?.address || 'unknown sender';\n  const usable = [];\n  let ignored = 0;\n  for (const [key, bin] of Object.entries(email.binary || {})) {\n    const name = bin.fileName || key;\n    const ext = (name.split('.').pop() || '').toLowerCase();\n    if (!DOCUMENTS.includes(ext) || name.toLowerCase() === 'winmail.dat') { ignored++; continue; }\n    if (IMAGES.includes(ext)) {\n      const buffer = await this.helpers.getBinaryDataBuffer(i, key);\n      if (buffer.length < MIN_IMAGE_BYTES) { ignored++; continue; }\n    }\n    usable.push({ name, bin });\n  }\n  if (usable.length === 0 || usable.length > MAX_ATTACHMENTS) continue;\n  for (const u of usable) {\n    out.push({\n      json: { sender, received_at: email.json.date || new Date().toISOString(), file_name: u.name,\n              message_id: email.json.messageId || '', ignored_attachments: ignored },\n      binary: { data: u.bin },\n    });\n  }\n}\nreturn out;"
+      },
+      "name": "Usable attachments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// An email with more than 10 usable attachments is NOT processed (cost guard):\n// alert the agency instead. Counts only, no content.\nconst MAX_ATTACHMENTS = 10;\nconst DOCUMENTS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'];\nconst out = [];\nfor (const email of $input.all()) {\n  const count = Object.values(email.binary || {})\n    .filter(b => DOCUMENTS.includes(((b.fileName || '').split('.').pop() || '').toLowerCase())).length;\n  if (count > MAX_ATTACHMENTS) {\n    const sender = email.json.from?.value?.[0]?.address || 'unknown sender';\n    out.push({ json: {\n      subject: 'doc-extractor: email NOT processed (too many attachments)',\n      text: `An email from ${sender} had ${count} attachments (limit ${MAX_ATTACHMENTS}). Nothing was processed.\\nCheck the email and forward the documents in smaller batches if they are genuine.`,\n    } });\n  }\n}\nreturn out;"
+      },
+      "name": "Too many attachments?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 220]
+    },
+    {
+      "parameters": {},
+      "name": "Test with sample invoices",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, -260],
+      "notes": "For testing without the mailbox: reads the PDFs in the project's samples/ folder."
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/files/samples/*.pdf",
+        "options": {}
+      },
+      "name": "Read sample PDFs",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [260, -260]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Make the sample files look like email attachments.\nreturn $input.all().map(item => ({\n  json: { sender: 'manual test', received_at: new Date().toISOString(),\n          file_name: item.binary.data.fileName, message_id: 'manual-test', ignored_attachments: 0 },\n  binary: { data: item.binary.data },\n}));"
+      },
+      "name": "Pretend they were emailed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, -260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://extractor:8000/extract/demo_client",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            { "parameterType": "formBinaryData", "name": "file", "inputDataFieldName": "data" }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": { "response": { "fullResponse": true, "neverError": true } }
+        }
+      },
+      "name": "Extract (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [780, -120],
+      "credentials": {
+        "httpHeaderAuth": { "name": "Extractor API key" }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn each API reply into one Sheet row. Problems that need a PERSON at the\n// agency (bad key, unknown client, daily cap, Claude down, bugs) stop the run,\n// so the error workflow alerts you. Error messages contain types only, no content.\nfunction meta(i) {\n  for (const node of ['Usable attachments', 'Pretend they were emailed']) {\n    try { return $(node).itemMatching(i).json; } catch (e) { /* that path didn't run */ }\n  }\n  return {};\n}\nconst rows = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const code = items[i].json.statusCode;\n  const body = items[i].json.body || {};\n  const m = meta(i);\n  const base = { received_at: m.received_at || '', sender: m.sender || '', file_name: m.file_name || '' };\n  if (code === 200) {\n    const row = { ...base, document_id: body.document_id, needs_review: body.needs_review ? 'Yes' : 'No',\n      status: body.needs_review ? 'needs review' : 'processed',\n      flags: (body.review_flags || []).map(f => `${f.field}: ${f.reason}`).join(' | '),\n      duplicate_of: body.duplicate_of || '' };\n    for (const [name, field] of Object.entries(body.fields || {})) {\n      row[name] = field && field.value !== null && field.value !== undefined ? field.value : '';\n    }\n    rows.push({ json: row });\n  } else if (code === 413 || code === 422) {\n    // A problem with THIS file: a 'failed' row, and the reviewer is told.\n    rows.push({ json: { ...base, document_id: `failed:${m.message_id}:${m.file_name}`, needs_review: 'Yes',\n      status: 'failed', flags: body.message || body.error || `HTTP ${code}` } });\n  } else {\n    throw new Error(`Extractor API returned ${code} (${body.error || 'no details'}). Nothing after this file was processed: forward the email to the mailbox again once fixed.`);\n  }\n}\nreturn rows;"
+      },
+      "name": "Shape Sheet row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1040, -120]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": { "__rl": true, "mode": "url", "value": "PASTE_YOUR_TEST_SHEET_URL_HERE" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Results" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["document_id"],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "name": "Write to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1300, -120],
+      "credentials": {
+        "googleApi": { "name": "Google Sheets (service account)" }
+      },
+      "notes": "Cell Format MUST stay 'Let n8n format' (RAW): the default would let a formula in a document run. Append-or-update by document_id: the same document never gets two rows."
+    },
+    {
+      "parameters": {
+        "jsCode": "// A short email to the reviewer for every flagged or failed document.\n// Minimal on purpose: supplier, date, total, reasons and the Sheet link. Never the document.\nconst SHEET_LINK = 'PASTE_YOUR_TEST_SHEET_URL_HERE';\nconst out = [];\nfor (const item of $('Shape Sheet row').all()) {\n  const r = item.json;\n  if (r.needs_review !== 'Yes') continue;\n  const what = r.status === 'failed'\n    ? `The file '${r.file_name}' could not be processed: ${r.flags}\\nPlease ask the sender for a readable copy.`\n    : `Supplier: ${r.supplier_name || '?'}\\nInvoice date: ${r.invoice_date || '?'}\\nTotal: ${r.total_amount || '?'}\\n\\nPlease check:\\n- ${String(r.flags).split(' | ').join('\\n- ')}`;\n  out.push({ json: {\n    subject: r.status === 'failed' ? `Invoice could not be read: ${r.file_name}` : `Invoice needs review: ${r.supplier_name || r.file_name}`,\n    text: `From: ${r.sender}\\nFile: ${r.file_name}\\n\\n${what}\\n\\nOpen the review sheet: ${SHEET_LINK}`,\n  } });\n}\nreturn out;"
+      },
+      "name": "Reviewer alerts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1560, -120]
+    },
+    {
+      "parameters": {
+        "fromEmail": "PASTE_TEST_MAILBOX_ADDRESS",
+        "toEmail": "PASTE_REVIEWER_EMAIL",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {}
+      },
+      "name": "Email the reviewer",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1820, -120],
+      "disabled": true,
+      "credentials": {
+        "smtp": { "name": "Test mailbox (SMTP)" }
+      },
+      "notes": "Disabled until the test mailbox has an app password (B1)."
+    },
+    {
+      "parameters": {
+        "fromEmail": "PASTE_TEST_MAILBOX_ADDRESS",
+        "toEmail": "PASTE_AGENCY_ALERT_EMAIL",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {}
+      },
+      "name": "Alert the agency",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [520, 220],
+      "disabled": true,
+      "credentials": {
+        "smtp": { "name": "Test mailbox (SMTP)" }
+      },
+      "notes": "Disabled until the test mailbox has an app password (B1)."
+    }
+  ],
+  "connections": {
+    "New email (test mailbox)": {
+      "main": [[
+        { "node": "Usable attachments", "type": "main", "index": 0 },
+        { "node": "Too many attachments?", "type": "main", "index": 0 }
+      ]]
+    },
+    "Too many attachments?": {
+      "main": [[{ "node": "Alert the agency", "type": "main", "index": 0 }]]
+    },
+    "Usable attachments": {
+      "main": [[{ "node": "Extract (API)", "type": "main", "index": 0 }]]
+    },
+    "Test with sample invoices": {
+      "main": [[{ "node": "Read sample PDFs", "type": "main", "index": 0 }]]
+    },
+    "Read sample PDFs": {
+      "main": [[{ "node": "Pretend they were emailed", "type": "main", "index": 0 }]]
+    },
+    "Pretend they were emailed": {
+      "main": [[{ "node": "Extract (API)", "type": "main", "index": 0 }]]
+    },
+    "Extract (API)": {
+      "main": [[{ "node": "Shape Sheet row", "type": "main", "index": 0 }]]
+    },
+    "Shape Sheet row": {
+      "main": [[{ "node": "Write to Google Sheet", "type": "main", "index": 0 }]]
+    },
+    "Write to Google Sheet": {
+      "main": [[{ "node": "Reviewer alerts", "type": "main", "index": 0 }]]
+    },
+    "Reviewer alerts": {
+      "main": [[{ "node": "Email the reviewer", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

@@ -40,8 +40,11 @@ services:
       - EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS=false
       - EXECUTIONS_DATA_PRUNE=true
       - EXECUTIONS_DATA_MAX_AGE=72
+      # n8n may only read files under /files (the fictional samples, for testing)
+      - N8N_RESTRICT_FILE_ACCESS_TO=/files
     volumes:
       - n8n_data:/home/node/.n8n         # n8n's database, workflows and credentials
+      - ./samples:/files/samples:ro      # fictional sample invoices for the "Test with sample invoices" button
     depends_on:
       - extractor
     restart: unless-stopped
