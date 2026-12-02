@@ -38,18 +38,21 @@ For the receipt document type: `python -m extractor.eval --client demo_expenses`
 - `src/extractor/config.py`: loads and validates YAML config
 - `src/extractor/schema.py`: builds the JSON schema + prompt from a document type
 - `src/extractor/files.py`: loads a PDF/image, checks type and size
-- `src/extractor/llm.py`: the Claude call (forced tool use → structured JSON)
+- `src/extractor/llm.py`: the Claude call (tool use → structured JSON; forced or auto+strict per model, from `configs/models.yaml`)
 - `src/extractor/tracing.py`: Langfuse wrapper (switches off if no keys)
 - `src/extractor/validation.py`: the YAML-driven checks (sums, VAT rate, duplicates...) + audit trail
 - `src/extractor/pipeline.py`: one document end to end + review flags
 - `src/extractor/spreadsheet.py`: rebuilds the client's Excel workbook from the saved JSON results
 - `src/extractor/batch.py`: `--folder` mode: process an inbox, sort into processed/ and failed/, retention
-- `configs/models.yaml`: model prices, used only for the run's cost estimate
+- `configs/models.yaml`: model prices (for cost estimates) and capabilities (`forced_tool_choice`)
 - `src/extractor/review_map.py`: which fields a review flag concerns (shared by workbook and eval)
 - `src/extractor/eval.py`: accuracy evaluation on `evals/<document_type>/` (fictional set + labels)
 - `src/extractor/cli.py`: `python -m extractor.cli <files> --client <id>`
 - `src/extractor/api.py`: the web API (`POST /extract/{client_id}`), run by Docker; see `docker-compose.yml`
 - `tests/`: run offline with a fake Claude client (no API cost)
+- `n8n/workflows/`: the email-intake and error-alert workflows (exported without credentials)
+- `docs/MILESTONES.md`: status of every milestone + backlog; `docs/milestones/M<n>_PLAN.md`: each milestone's plan
+  (write the next plan there and wait for the owner's Claude chat review before building)
 
 ## Commands
 - Run: `python -m extractor.cli samples/sample_invoice.pdf --client demo_client`

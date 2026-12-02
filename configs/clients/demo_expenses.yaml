@@ -11,7 +11,7 @@ display_name: Demo Expenses (Pty) Ltd
 document_type: receipt              # must match a file in configs/document_types/
 
 # Model settings
-model: claude-sonnet-5              # see docs/M5_RESULTS.md for the model comparison
+model: claude-sonnet-5              # see docs/milestones/M5_RESULTS.md for the model comparison
 max_tokens: 4096
 
 # Input rules

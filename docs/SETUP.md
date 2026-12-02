@@ -58,13 +58,14 @@ Docker Desktop and n8n. Skip them for now.
 
 ## Part C: Get this project running
 
-1. **Unzip** `doc-extractor.zip` somewhere sensible, e.g. `Documents/agency/doc-extractor`.
+1. **Get the code:** clone it from GitHub (`git clone https://github.com/handsfree-ops/doc-extractor.git`) somewhere sensible, e.g. `Documents/Automations/`.
 2. **Open it in VS Code:** File → Open Folder → pick `doc-extractor`. Open the built-in terminal: View → Terminal.
 3. **Create a virtual environment**: a private box of libraries just for this project:
    ```
    python -m venv .venv
    ```
    (Mac: `python3 -m venv .venv`)
+   *Windows with more than one Python installed (e.g. MSYS2)?* `python` may start the wrong one, and the venv then has a `bin` folder instead of `Scripts`. Use the official Python explicitly: `py -3.12 -m venv .venv`.
 4. **Activate it** (do this every time you open a new terminal):
    - Windows: `.venv\Scripts\activate`
    - Mac: `source .venv/bin/activate`
@@ -80,8 +81,8 @@ Docker Desktop and n8n. Skip them for now.
    ```
    pytest
    ```
-   Expect `7 passed`.
-8. **Put it on GitHub (private):**
+   Expect all tests to pass (126 as of Milestone 7).
+8. **Put it on GitHub (private)** (only when starting a new repository; skip this if you cloned it):
    ```
    git init
    git add .
@@ -90,7 +91,7 @@ Docker Desktop and n8n. Skip them for now.
    Then on github.com: New repository → name `doc-extractor` → **Private** → create, and run the two "push an existing repository" commands it shows you.
    Check that `.env` did **not** appear on GitHub. (`.gitignore` prevents it.)
 
-You're ready for Milestone 1's real test. See `MILESTONES.md`.
+You're ready to run it: see the commands in the [README](../README.md) and the status in [`MILESTONES.md`](MILESTONES.md). For the web API, n8n email intake and the Google Sheet, continue with Part D.
 
 ---
 
